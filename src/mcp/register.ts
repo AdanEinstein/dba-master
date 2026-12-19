@@ -25,7 +25,27 @@ import * as mysqlMonitor from "./tools/mysql-monitor.tool.js";
 import * as mysqlKillSession from "./tools/mysql-kill-session.tool.js";
 
 /** Registra todas as tools no servidor, injetando o provider (e config onde preciso). */
-export function registerTools(server: McpServer, provider: ProviderManager, cfg: Config): void {
+// Anotações que o cliente usa p/ separar tools de leitura das que pedem confirmação.
+// Regra: tudo é leitura, exceto o que está aqui. Ponto único — as tools não repetem isso.
+const NOT_READ_ONLY: Record<string, { destructiveHint: boolean; idempotentHint?: boolean }> = {
+  run_sql: { destructiveHint: true }, // pode escrever se a conexão for writable
+  compile_object: { destructiveHint: true },
+  pg_kill_session: { destructiveHint: true },
+  ora_kill_session: { destructiveHint: true },
+  mysql_kill_session: { destructiveHint: true },
+  generate_interfaces: { destructiveHint: false, idempotentHint: true }, // grava .ts no cache local
+};
+
+export function toolAnnotations(name: string) {
+  const w = NOT_READ_ONLY[name];
+  return w ? { readOnlyHint: false, ...w } : { readOnlyHint: true };
+}
+
+export function registerTools(realServer: McpServer, provider: ProviderManager, cfg: Config): void {
+  // Mesmo server, com registerTool injetando as anotações.
+  const server: McpServer = Object.create(realServer);
+  server.registerTool = ((name: string, config: any, cb: any) =>
+    realServer.registerTool(name, { ...config, annotations: toolAnnotations(name) }, cb)) as McpServer["registerTool"];
   listConnections.register(server, provider, cfg);
   listTables.register(server, provider);
   searchTables.register(server, provider);

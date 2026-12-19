@@ -198,7 +198,7 @@ async function offerEnvRefs(name: string, cand: EnvCand[]): Promise<void> {
     const activate = isWin ? "Abra um novo terminal para valerem." : `Rode: source ${target}  (ou reabra o terminal).`;
     note(
       [`${pairs.length} env var(s) gravadas em: ${target}`, "", activate,
-       "Reinicie o agente de IA a partir de um terminal que já tenha essas variáveis.",
+       "Reinicie o agente de IA para ele recarregar o servidor.",
        "Aviso: o segredo fica em texto plano nesse destino — para proteção forte, use um keychain."].join("\n"),
       "Env vars persistidas"
     );

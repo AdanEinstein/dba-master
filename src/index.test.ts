@@ -54,3 +54,43 @@ test("servidor encerra quando o stdin fecha, mesmo com query presa", { timeout: 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// O cliente (Claude Desktop etc.) monta a lista de conectores e os grupos de permissão
+// a partir disto: metadados do initialize e annotations de cada tool.
+test("anuncia título, ícone, instruções e annotations em todas as tools", { timeout: 20_000 }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dba-meta-"));
+  const entry = fileURLToPath(new URL("./index.ts", import.meta.url));
+  const child = spawn(process.execPath, ["--import", import.meta.resolve("tsx"), entry], { cwd: dir, env: { ...process.env, HOME: dir } });
+  const replies = new Map<number, any>();
+  let buf = "";
+  const got = (id: number) => new Promise<any>((res) => {
+    const check = () => (replies.has(id) ? res(replies.get(id)) : setTimeout(check, 20));
+    check();
+  });
+  child.stdout.on("data", (d) => {
+    buf += d;
+    for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) {
+      const m = JSON.parse(buf.slice(0, i));
+      if (m.id) replies.set(m.id, m.result);
+    }
+  });
+  const send = (m: object) => child.stdin.write(JSON.stringify(m) + "\n");
+  try {
+    send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } });
+    const init = await got(1);
+    assert.equal(init.serverInfo.title, "DBA Master");
+    assert.match(init.serverInfo.icons[0].src, /^data:image\/svg\+xml;base64,/);
+    assert.ok(init.instructions.includes("list_connections"));
+
+    send({ jsonrpc: "2.0", method: "notifications/initialized" });
+    send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+    const { tools } = await got(2);
+    const ann = Object.fromEntries(tools.map((t: any) => [t.name, t.annotations]));
+    assert.ok(tools.length >= 21 && tools.every((t: any) => typeof t.annotations?.readOnlyHint === "boolean"));
+    assert.deepEqual(ann.list_tables, { readOnlyHint: true });
+    for (const n of ["run_sql", "compile_object", "pg_kill_session", "ora_kill_session", "mysql_kill_session"])
+      assert.deepEqual(ann[n], { readOnlyHint: false, destructiveHint: true }, n);
+  } finally {
+    child.kill();
+  }
+});
