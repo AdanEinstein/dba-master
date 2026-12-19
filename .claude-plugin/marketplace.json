@@ -1,0 +1,19 @@
+{
+  "name": "dba-master",
+  "description": "DBA Master: servidor MCP e skills de banco de dados (Oracle, PostgreSQL, MySQL/MariaDB, SQL Server) para o Claude Code.",
+  "owner": {
+    "name": "AdanEinstein"
+  },
+  "plugins": [
+    {
+      "name": "dba-master",
+      "source": "./",
+      "displayName": "DBA Master",
+      "description": "Introspecção profunda de bancos Oracle, PostgreSQL, MySQL/MariaDB e SQL Server para o agente: schema, DDL, relacionamentos, procedures e monitoramento.",
+      "author": {
+        "name": "AdanEinstein",
+        "url": "https://github.com/AdanEinstein"
+      }
+    }
+  ]
+}

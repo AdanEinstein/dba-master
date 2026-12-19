@@ -1,3 +1,7 @@
+---
+description: "Monitora e diagnostica Postgres (sessões, locks, vacuum, bloat, replicação) via pg_monitor; encerra sessões via pg_kill_session quando autorizado"
+---
+
 Monitore e diagnostique um banco **Postgres** usando as tools MCP do
 **dba-master** (`pg_monitor` e, quando autorizado, `pg_kill_session`). Não chute
 métricas — colete-as pelas tools antes de concluir.

@@ -1,3 +1,7 @@
+---
+description: "Gate de verificação: garante que toda entrega sobre banco esteja ancorada em output real das tools do dba-master (nada chutado)"
+---
+
 Verifique se uma entrega sobre banco (query, modelagem, diagnóstico) está **ancorada**
 na estrutura real — descoberta pelas tools MCP do **dba-master** — antes de apresentá-la.
 O princípio é o mesmo do "wiring" de código: nada serve se não estiver *ligado* ao real.

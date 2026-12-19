@@ -1,3 +1,7 @@
+---
+description: "Planeja reprocessamento/correção de dados em massa fundamentado na estrutura real do banco, via tools MCP do dba-master"
+---
+
 # Data Reprocessor Skill
 
 Esta skill capacita o agente a planejar o reprocessamento e correção de dados em massa fundamentado na estrutura real do banco de dados, sem basear-se em suposições.
