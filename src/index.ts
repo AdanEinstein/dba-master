@@ -79,6 +79,19 @@ Se nenhum comando for passado, o processo iniciará o MCP Server em stdio (para 
   process.exit(0);
 }
 
+// Metadados exibidos pelo cliente MCP (lista de conectores) e guia de uso lido pelo modelo.
+// Ícone: cilindro de banco, SVG embutido (data URI) — stdio não tem de onde servir arquivo.
+const ICON =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZjE3MmEiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMzOGJkZjgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48ZWxsaXBzZSBjeD0iMzIiIGN5PSIxOSIgcng9IjE3IiByeT0iNyIvPjxwYXRoIGQ9Ik0xNSAxOXYyNmMwIDMuOSA3LjYgNyAxNyA3czE3LTMuMSAxNy03VjE5Ii8+PHBhdGggZD0iTTE1IDMyYzAgMy45IDcuNiA3IDE3IDdzMTctMy4xIDE3LTciLz48L2c+PGNpcmNsZSBjeD0iMzIiIGN5PSIxOSIgcj0iMi41IiBmaWxsPSIjMzhiZGY4Ii8+PC9zdmc+";
+const INSTRUCTIONS = [
+  "Use estas tools para ancorar qualquer SQL, modelagem ou diagnóstico no schema real — nunca chute nome de tabela ou coluna.",
+  "1. list_connections mostra as conexões; havendo mais de uma, passe connectionName em toda chamada.",
+  "2. Ache objetos com search_tables/list_tables/list_views; detalhe com describe_table/describe_view, que devolvem o caminho de um arquivo .ts (cacheFile) — leia esse arquivo para ver colunas, PK, FKs e índices.",
+  "3. get_relationships dá as FKs declaradas; em banco legado sem FKs, use infer_relationships.",
+  "4. Conexões são read-only por padrão: run_sql aceita só SELECT/WITH/EXPLAIN. Escrita, compile_object e *_kill_session exigem conexão listada em writable e pedido explícito do usuário.",
+  "As respostas são JSON colunar (cols + rows); truncated:true indica que há mais linhas — refine schema/pattern ou aumente limit.",
+].join("\n");
+
 // Composition root: config → provider (adapter) → tools. Trocar de banco é só o DB_ENGINE.
 
 const cfg = loadConfig();
@@ -86,8 +99,16 @@ const providerManager = new ProviderManager(cfg);
 
 serveStdio(() => {
   const server = new McpServer(
-    { name: "dba-master", version: "__VERSION__" },
-    { capabilities: { tools: {} } },
+    {
+      name: "dba-master",
+      title: "DBA Master",
+      version: "__VERSION__",
+      description:
+        "Introspecção profunda de bancos Oracle, PostgreSQL, MySQL/MariaDB e SQL Server: schema, DDL, relacionamentos, procedures e monitoramento.",
+      websiteUrl: "https://github.com/AdanEinstein/dba-master",
+      icons: [{ src: ICON, mimeType: "image/svg+xml", sizes: ["any"] }],
+    },
+    { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
   );
   registerTools(server, providerManager, cfg);
   return server;
