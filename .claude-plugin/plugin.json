@@ -1,0 +1,31 @@
+{
+  "name": "dba-master",
+  "displayName": "DBA Master",
+  "description": "Introspecção profunda de bancos Oracle, PostgreSQL, MySQL/MariaDB e SQL Server para o agente: schema, DDL, relacionamentos, procedures e monitoramento.",
+  "author": {
+    "name": "AdanEinstein",
+    "url": "https://github.com/AdanEinstein"
+  },
+  "homepage": "https://github.com/AdanEinstein/dba-master#readme",
+  "repository": "https://github.com/AdanEinstein/dba-master",
+  "license": "ISC",
+  "keywords": [
+    "mcp",
+    "database",
+    "oracle",
+    "postgresql",
+    "mysql",
+    "sql-server",
+    "dba"
+  ],
+  "commands": "./agents/commands",
+  "mcpServers": {
+    "dba-master": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "dba-master@latest"
+      ]
+    }
+  }
+}

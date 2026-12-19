@@ -1,3 +1,7 @@
+---
+description: "Monitora e diagnostica MySQL (sessões, locks, threads) via mysql_monitor; encerra sessões via mysql_kill_session quando autorizado"
+---
+
 Monitore e diagnostique um banco **MySQL / MariaDB** em produção usando as tools MCP do
 **dba-master** (`mysql_monitor` e, quando autorizado, `mysql_kill_session`). Não chute
 métricas — colete-as pelas tools antes de concluir.

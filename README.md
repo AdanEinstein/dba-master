@@ -67,6 +67,19 @@ O `install` configura automaticamente **Claude Code**, **Claude Desktop**, **Git
 
 Detalhes por agente em [docs/agentes.md](docs/agentes.md).
 
+### Plugin do Claude Code
+
+No Claude Code (CLI ou app desktop), o `dba-master` também instala como **plugin** — servidor MCP e as 8 skills de uma vez, listado em *Plugins* como "DBA Master":
+
+```
+/plugin marketplace add AdanEinstein/dba-master
+/plugin install dba-master@dba-master
+```
+
+A partir do Claude Code 2.1.275, em um passo: `/plugin install dba-master --marketplace AdanEinstein/dba-master`.
+
+As conexões continuam vindo do `connections.json`: crie-as com `npx -y dba-master@latest configure`. Se você já registrou o servidor com `install`, rode `npx -y dba-master@latest uninstall --agents claude` antes, para não ficar com ele duplicado.
+
 ## 🧰 Tools MCP
 
 | Área | Tools |

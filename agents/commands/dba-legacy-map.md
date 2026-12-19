@@ -1,3 +1,7 @@
+---
+description: "Engenharia reversa de banco legado: reconstrói FKs implícitas, cataloga PL/SQL e jobs, e entrega um mapa do schema"
+---
+
 Faça engenharia reversa de um banco **legado** com as tools MCP do **dba-master**:
 reconstrua o mapa que o banco não documenta — relacionamentos ausentes, lógica de
 negócio escondida em PL/SQL e jobs — e entregue um panorama utilizável. Legado costuma

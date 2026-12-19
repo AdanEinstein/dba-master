@@ -2,7 +2,7 @@
 
 Duas vias combináveis, ambas subcomandos da própria bin (via `npx`, sem o repo), para
 `claude` · `copilot` · `opencode` · `antigravity` · `cursor`. Detalhes completos em
-[../agents/INSTALL.md](../agents/INSTALL.md).
+[agentes-install.md](agentes-install.md).
 
 ## Instalador Unificado (Interativo)
 
@@ -32,6 +32,22 @@ No Claude Code, alternativamente via CLI (Apenas servidor MCP — credenciais no
 ```bash
 claude mcp add dba-master -s user -- npx -y dba-master@latest
 ```
+
+## Plugin do Claude Code
+
+Alternativa ao instalador, só para o Claude Code (CLI ou app desktop). O repositório é um
+marketplace (`.claude-plugin/marketplace.json`) com um plugin (`.claude-plugin/plugin.json`)
+que declara o server MCP (`npx -y dba-master@latest`) e expõe as skills de `agents/commands/`:
+
+```
+/plugin marketplace add AdanEinstein/dba-master
+/plugin install dba-master@dba-master
+```
+
+As conexões continuam no `connections.json` (`npx -y dba-master@latest configure`). Não combine
+com `install --agents claude`: o server ficaria registrado duas vezes — remova um deles
+(`npx -y dba-master@latest uninstall --agents claude`). Sem `version` no manifesto de propósito:
+o Claude Code usa o commit como versão, então o plugin acompanha a `main` sem bump manual.
 
 ## Outros clientes MCP (manual)
 

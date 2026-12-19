@@ -1,3 +1,7 @@
+---
+description: "Monitora e diagnostica Oracle (sessões, locks, top SQL, tablespace, cache, Data Guard) via ora_monitor; encerra sessões via ora_kill_session quando autorizado"
+---
+
 Monitore e diagnostique um banco **Oracle** em produção usando as tools MCP do
 **dba-master** (`ora_monitor` e, quando autorizado, `ora_kill_session`). Não chute
 métricas — colete-as pelas tools antes de concluir.

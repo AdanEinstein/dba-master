@@ -1,3 +1,7 @@
+---
+description: "Investiga o schema de um banco via tools MCP do dba-master e propõe soluções (queries, modelagem, diagnóstico)"
+---
+
 Investigue o banco de dados com as tools MCP do **dba-master** para atender a uma
 demanda (query, ajuste de modelagem, diagnóstico de performance) com o máximo de
 assertividade. Não chute a estrutura — descubra-a pelas tools antes de propor.

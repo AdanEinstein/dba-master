@@ -1,3 +1,7 @@
+---
+description: "Gera SQL de reprocessamento (idempotente, transacional) no dialeto da conexão atual a partir da estrutura confirmada pelas tools do dba-master"
+---
+
 # Data Script Generator Skill
 
 Esta skill especializa o agente na elaboração de scripts SQL seguros e eficientes para o reprocessamento de dados (DML e DDL), adaptando o dialeto SQL ao engine da conexão atual e usando a estrutura já levantada pelas ferramentas do dba-master.

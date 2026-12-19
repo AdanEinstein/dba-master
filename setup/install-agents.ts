@@ -49,7 +49,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 function body(cmd: string): string {
   const dev = resolve(HERE, "..", "agents", "commands", `${cmd}.md`);
   const prod = resolve(HERE, "..", "..", "agents", "commands", `${cmd}.md`);
-  return readFileSync(existsSync(dev) ? dev : prod, "utf8");
+  // Os .md trazem frontmatter próprio (usado pelo plugin do Claude Code, que os lê direto).
+  // Aqui sai fora: cada agente abaixo monta o seu, e o Cursor não aceita nenhum.
+  return readFileSync(existsSync(dev) ? dev : prod, "utf8").replace(/^---\n[\s\S]*?\n---\n+/, "");
 }
 
 function write(dest: string, content: string): void {

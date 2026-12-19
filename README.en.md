@@ -65,6 +65,19 @@ claude mcp add dba-master -s user -- npx -y dba-master@latest
 { "command": "npx", "args": ["-y", "dba-master@latest"] }
 ```
 
+### Claude Code plugin
+
+On Claude Code (CLI or desktop app), `dba-master` also installs as a **plugin** — the MCP server plus all 8 skills in one go, listed under *Plugins* as "DBA Master":
+
+```
+/plugin marketplace add AdanEinstein/dba-master
+/plugin install dba-master@dba-master
+```
+
+On Claude Code 2.1.275 or later, in one step: `/plugin install dba-master --marketplace AdanEinstein/dba-master`.
+
+Connections still come from `connections.json`: create them with `npx -y dba-master@latest configure`. If you already registered the server with `install`, run `npx -y dba-master@latest uninstall --agents claude` first so it is not loaded twice.
+
 ## 🧰 MCP tools
 
 | Area | Tools |

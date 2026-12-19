@@ -58,4 +58,4 @@ Chave do bloco varia por agente: `mcpServers` (claude/antigravity/copilot-cli/cu
 Reabra/recarregue o agente. Confira que as _tools_ MCP do `dba-master` (ex.: `list_tables`,
 `describe_table`) e o comando `/dba-investigate` aparecem.
 
-Detalhes das tools: [../docs/tools.md](../docs/tools.md).
+Detalhes das tools: [tools.md](tools.md).
