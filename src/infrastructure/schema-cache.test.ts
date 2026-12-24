@@ -161,3 +161,20 @@ test("nomes comuns mantêm o mesmo caminho", async () => {
   const dir = await novoDir();
   assert.equal(tableCachePath(dir, "conn", "HR", "EMP"), join(dir, "conn", "HR", "EMP.ts"));
 });
+
+test("nome acentuado mantém o mesmo caminho", async () => {
+  const dir = await novoDir();
+  assert.equal(tableCachePath(dir, "conn", "HR", "AÇÃO"), join(dir, "conn", "HR", "AÇÃO.ts"));
+});
+
+test("arquivo sem // format: é MISS e a reescrita volta a dar HIT", async () => {
+  const dir = await novoDir();
+  const file = await grava(dir, { freshToken: "v1" });
+  assert.ok(await readFreshCache(dir, "conn", "HR", "EMP", "v1"));
+  const antigo = (await readFile(file, "utf8")).replace(/^\/\/ format: .*\n/m, "");
+  assert.doesNotMatch(antigo, /^\/\/ format:/m);
+  await writeFile(file, antigo, "utf8");
+  assert.equal(await readFreshCache(dir, "conn", "HR", "EMP", "v1"), undefined);
+  await grava(dir, { freshToken: "v1" });
+  assert.ok(await readFreshCache(dir, "conn", "HR", "EMP", "v1"));
+});

@@ -90,6 +90,10 @@ assert.match(gera("HR", "order-items"), /export interface OrderItems \{/);
 assert.match(gera("HR", "2024_sales"), /export interface _2024Sales \{/);
 assert.match(gera("HR", "---"), /export interface Unnamed \{/);
 
+// Letras acentuadas são mantidas; o header declara a versão do formato
+assert.match(gera("HR", "AÇÃO"), /export interface Ação \{/);
+assert.match(gera("HR", "EMP"), /^\/\/ format: 2$/m);
+
 // Nome com quebra de linha não vaza para fora do comentário de cabeçalho
 for (const [schema, table] of [["HR\nINJETADO", "EMP"], ["HR", "EMP\nINJETADO"], ["HR", "EMP\u2028INJETADO"]]) {
   const hostil = gera(schema, table);

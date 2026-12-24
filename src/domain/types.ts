@@ -219,6 +219,9 @@ export interface InterfaceMeta {
   indexes?: IndexInfo[];
 }
 
+/** Versão do formato do .ts em cache. Suba quando o conteúdo gerado mudar de forma. */
+export const CACHE_FORMAT = 2;
+
 /** Comentário JSDoc de uma linha, escapando o fechamento de bloco. */
 function safeComment(text: string): string {
   return text.replace(/\*\//g, "* /").replace(/\s*[\r\n\u2028\u2029]+\s*/g, " ").trim();
@@ -302,7 +305,7 @@ export function generateInterface(
   const impliedLine = meta.impliedForeignKeys?.length
     ? `\n// implied: ${JSON.stringify(meta.impliedForeignKeys).replace(/[\u2028\u2029]/g, " ")}`
     : "";
-  const header = `// ${s(schema)}.${s(table)}\n// kind: ${meta.kind}\n// hash: ${hash}${impliedLine}${freshLine}\n// gerado por dba-master — não editar à mão`;
+  const header = `// ${s(schema)}.${s(table)}\n// kind: ${meta.kind}\n// format: ${CACHE_FORMAT}\n// hash: ${hash}${impliedLine}${freshLine}\n// gerado por dba-master — não editar à mão`;
   return `${header}\n${body}`;
 }
 
@@ -323,7 +326,7 @@ function toPascalCase(name: string): string {
     .filter(Boolean)
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
     .join("")
-    .replace(/[^A-Za-z0-9_$]/g, "");
+    .replace(/[^\p{L}\p{N}_$]/gu, "");
   if (!pascal) return "Unnamed";
-  return /^\d/.test(pascal) ? `_${pascal}` : pascal;
+  return /^\p{N}/u.test(pascal) ? `_${pascal}` : pascal;
 }

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import {
+  CACHE_FORMAT,
   generateInterface,
   type ColumnInfo,
   type ImpliedRelationship,
@@ -34,11 +35,11 @@ export function readCachedImplied(content: string): ImpliedRelationship[] | unde
   }
 }
 
-// Identificador do banco vira segmento de caminho: só [\w$#.-] passa cru; o resto vira %XX.
+// Identificador do banco vira segmento de caminho: letras e dígitos (Unicode) e _$#.- passam crus; o resto vira %XX.
 // "." e tudo que começa com ".." têm os pontos codificados: não sobe de diretório e o
 // caminho relativo nunca começa com "..".
 function seg(s: string): string {
-  const enc = s.replace(/[^\w$#.-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+  const enc = s.replace(/[^\p{L}\p{N}_$#.-]/gu, (c) => "%" + c.codePointAt(0)!.toString(16).toUpperCase().padStart(2, "0"));
   return /^\.(\.|$)/.test(enc) ? enc.replace(/\./g, "%2E") : enc;
 }
 
@@ -57,8 +58,8 @@ function countCachedColumns(content: string): number {
 }
 
 /**
- * Fast-path do cache: se o .ts existe e seu token de frescor bate com `token`,
- * devolve o caminho + contagem de colunas (sem describe). Caso contrário undefined.
+ * Fast-path do cache: se o .ts existe, está no formato atual (`// format:`) e seu
+ * token de frescor bate com `token`, devolve o caminho + contagem de colunas (sem describe). Caso contrário undefined.
  */
 export async function readFreshCache(
   cacheDir: string,
@@ -70,7 +71,9 @@ export async function readFreshCache(
   const file = tableCachePath(cacheDir, connectionName, owner, table);
   try {
     const content = await readFile(file, "utf8");
-    if (readCachedFreshToken(content) === token) {
+    // Formato antigo → miss: o describe completo regrava o arquivo (uma vez por objeto).
+    const atual = content.split("\n").includes(`// format: ${CACHE_FORMAT}`);
+    if (atual && readCachedFreshToken(content) === token) {
       return { file, columnCount: countCachedColumns(content) };
     }
   } catch {
