@@ -219,15 +219,18 @@ export interface InterfaceMeta {
   indexes?: IndexInfo[];
 }
 
+/** Versão do formato do .ts em cache. Suba quando o conteúdo gerado mudar de forma. */
+export const CACHE_FORMAT = 2;
+
 /** Comentário JSDoc de uma linha, escapando o fechamento de bloco. */
 function safeComment(text: string): string {
-  return text.replace(/\*\//g, "* /").replace(/\s*\n\s*/g, " ").trim();
+  return text.replace(/\*\//g, "* /").replace(/\s*[\r\n\u2028\u2029]+\s*/g, " ").trim();
 }
 
 /**
  * Gera o corpo de uma interface TypeScript a partir das colunas de uma tabela/view.
  * DB-agnóstico: recebe o mapeamento de tipos do provider (ex.: NUMBER→number).
- * O bloco JSDoc do objeto traz kind, comentário, PK, UNIQUE, CHECK e relacionamentos.
+ * O bloco JSDoc do objeto traz kind, comentário, PK, UNIQUE, INDEX, CHECK e relacionamentos.
  */
 export function generateInterface(
   schema: string,
@@ -237,6 +240,10 @@ export function generateInterface(
   meta: InterfaceMeta,
 ): string {
   const ifaceName = toPascalCase(table);
+  // Todo valor vindo do banco passa por `s` antes de virar texto de comentário.
+  const s = safeComment;
+  // Índice funcional no MySQL não tem coluna (COLUMN_NAME nulo).
+  const list = (xs: string[]) => xs.map((x) => s(x ?? "(expressão)")).join(", ");
 
   // Mapa coluna → FK de saída, para anotar a coluna com seu alvo.
   const colToFk = new Map<string, string>();
@@ -258,34 +265,34 @@ export function generateInterface(
     const key = IDENT.test(c.name) ? c.name : JSON.stringify(c.name);
     const opt = c.nullable ? "?" : "";
     const nul = c.nullable ? " | null" : "";
-    const parts = [`${c.dataType}${c.nullable ? " (nullable)" : ""}`];
-    if (c.comment) parts.push(safeComment(c.comment));
+    const parts = [`${s(c.dataType)}${c.nullable ? " (nullable)" : ""}`];
+    if (c.comment) parts.push(s(c.comment));
     const fk = colToFk.get(c.name);
-    if (fk) parts.push(`FK → ${fk}`);
+    if (fk) parts.push(`FK → ${s(fk)}`);
     const implied = colToImplied.get(c.name);
-    if (implied) parts.push(`FK? → ${implied.to} (implícita, ${implied.confidence})`);
+    if (implied) parts.push(`FK? → ${s(implied.to)} (implícita, ${s(implied.confidence)})`);
     return `  /** ${parts.join(" — ")} */\n  ${key}${opt}: ${tsType}${nul};`;
   });
 
   // Bloco JSDoc do objeto: só emite se houver algo além das colunas.
   const doc: string[] = [];
-  if (meta.comment) doc.push(safeComment(meta.comment));
-  if (meta.primaryKey?.length) doc.push(`PK: ${meta.primaryKey.join(", ")}`);
+  if (meta.comment) doc.push(s(meta.comment));
+  if (meta.primaryKey?.length) doc.push(`PK: ${list(meta.primaryKey)}`);
   for (const idx of meta.indexes ?? []) {
-    if (idx.unique) doc.push(`UNIQUE: ${idx.indexName} (${idx.columns.join(", ")})`);
+    doc.push(`${idx.unique ? "UNIQUE" : "INDEX"}: ${s(idx.indexName)} (${list(idx.columns)})`);
   }
   for (const ck of meta.checkConstraints ?? []) {
-    doc.push(`CHECK: ${ck.name} (${safeComment(ck.condition)})`);
+    doc.push(`CHECK: ${s(ck.name)} (${s(ck.condition)})`);
   }
   for (const fk of meta.foreignKeys ?? []) {
-    doc.push(`FK → ${fk.referencedOwner}.${fk.referencedTable} (${fk.columns.join(", ")} → ${fk.referencedColumns.join(", ")})`);
+    doc.push(`FK → ${s(fk.referencedOwner)}.${s(fk.referencedTable)} (${list(fk.columns)} → ${list(fk.referencedColumns)})`);
   }
   for (const fk of meta.incoming ?? []) {
     // incoming: fk.referenced* é ESTA tabela; fk.columns/table são a tabela filha.
-    doc.push(`referenciada por ← ${fk.referencedOwner}.${fk.referencedTable} (${fk.columns.join(", ")} → ${fk.referencedColumns.join(", ")})`);
+    doc.push(`referenciada por ← ${s(fk.referencedOwner)}.${s(fk.referencedTable)} (${list(fk.columns)} → ${list(fk.referencedColumns)})`);
   }
   for (const r of meta.impliedForeignKeys ?? []) {
-    doc.push(`FK implícita (inferida) → ${r.to} [${r.confidence}: ${r.evidence}]`);
+    doc.push(`FK implícita (inferida) → ${s(r.to)} [${s(r.confidence)}: ${s(r.evidence)}]`);
   }
   const docBlock = doc.length ? `/**\n${doc.map((l) => ` * ${l}`).join("\n")}\n */\n` : "";
 
@@ -298,7 +305,7 @@ export function generateInterface(
   const impliedLine = meta.impliedForeignKeys?.length
     ? `\n// implied: ${JSON.stringify(meta.impliedForeignKeys).replace(/[\u2028\u2029]/g, " ")}`
     : "";
-  const header = `// ${schema}.${table}\n// kind: ${meta.kind}\n// hash: ${hash}${impliedLine}${freshLine}\n// gerado por dba-master — não editar à mão`;
+  const header = `// ${s(schema)}.${s(table)}\n// kind: ${meta.kind}\n// format: ${CACHE_FORMAT}\n// hash: ${hash}${impliedLine}${freshLine}\n// gerado por dba-master — não editar à mão`;
   return `${header}\n${body}`;
 }
 
@@ -334,10 +341,13 @@ export function isWriteStatement(sql: string): boolean {
 }
 
 function toPascalCase(name: string): string {
-  return name
+  const pascal = name
     .toLowerCase()
-    .split(/[_$\s]+/)
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-    .join("");
+    .join("")
+    .replace(/[^\p{L}\p{N}_$]/gu, "");
+  if (!pascal) return "Unnamed";
+  return /^\p{N}/u.test(pascal) ? `_${pascal}` : pascal;
 }
