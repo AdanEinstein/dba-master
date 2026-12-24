@@ -21,8 +21,7 @@ export function register(server: McpServer, provider: ProviderManager, cfg: Conf
         serial: z.number().int().describe("serial# da sessão (coluna serial de ora_monitor)."),
         mode: z
           .enum(["cancel", "kill"])
-          .default("kill")
-          .describe("cancel: só o SQL em curso (19c+, reversível). kill: derruba a sessão."),
+          .describe("Obrigatório. cancel: só o SQL em curso (19c+, reversível). kill: derruba a sessão (ROLLBACK)."),
       }),
     },
     async ({ connectionName, sid, serial, mode }) => {

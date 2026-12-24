@@ -50,6 +50,7 @@ export interface ConnectionConfig {
 export interface Config {
   connections: Record<string, ConnectionConfig>;
   cacheDir: string;
+  loadError?: string; // connections.json ilegível: list_connections repassa ao agente
 }
 
 // Resolve referências ${VAR} a partir de process.env. Mantém segredos fora do
@@ -158,12 +159,16 @@ export function loadConfig(): Config {
   const globalJsonPath = resolve(homedir(), ".dba-master", "connections.json");
 
   let usedPath = projectJsonPath;
+  let loadError: string | undefined;
+  // Sem e.message: o parser cita um trecho do arquivo (pode ter senha) e esta string chega ao modelo.
+  const invalidJson = (path: string) => `${path} não é JSON válido`;
 
   if (existsSync(projectJsonPath)) {
     try {
       connections = JSON.parse(readFileSync(projectJsonPath, "utf8"));
     } catch (e) {
       console.warn(`Aviso: falha ao ler ${projectJsonPath}`, e);
+      loadError = invalidJson(projectJsonPath);
     }
   } else if (existsSync(globalJsonPath)) {
     usedPath = globalJsonPath;
@@ -171,6 +176,7 @@ export function loadConfig(): Config {
       connections = JSON.parse(readFileSync(globalJsonPath, "utf8"));
     } catch (e) {
       console.warn(`Aviso: falha ao ler ${globalJsonPath}`, e);
+      loadError = invalidJson(globalJsonPath);
     }
   }
 
@@ -179,5 +185,6 @@ export function loadConfig(): Config {
   return {
     connections,
     cacheDir: resolve(dirname(usedPath), "types"),
+    ...(loadError ? { loadError } : {}),
   };
 }

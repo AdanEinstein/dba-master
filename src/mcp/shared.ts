@@ -24,8 +24,21 @@ export function assertWritable(cfg: Config, name: string, what: string): void {
 }
 
 export function errorResult(err: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
+  // AggregateError (ex.: ECONNREFUSED em host IPv4+IPv6) tem .message vazia: o detalhe está em .errors[].
+  const message =
+    (err instanceof AggregateError
+      ? err.errors.map((x) => (x instanceof Error ? x.message : String(x))).join("; ")
+      : err instanceof Error ? err.message : String(err)) || String(err);
   return { content: [{ type: "text" as const, text: JSON.stringify({ error: message }) }], isError: true };
+}
+
+const CELL_MAX = 20_000;
+// Buffer serializado vira array de números (3–4× o tamanho); texto gigante estoura o contexto do agente.
+function cell(v: unknown): unknown {
+  if (v == null) return null;
+  if (v instanceof Uint8Array) return `<binário ${v.length} bytes>`;
+  if (typeof v === "string" && v.length > CELL_MAX) return `${v.slice(0, CELL_MAX)}…[+${v.length - CELL_MAX} chars]`;
+  return v;
 }
 
 /**
@@ -42,7 +55,7 @@ export function tabular(rows: readonly object[], limit = DEFAULT_LIMIT) {
   const cols = [...new Set(shown.flatMap((r) => Object.keys(r)))];
   return {
     cols,
-    rows: shown.map((r) => cols.map((c) => r[c] ?? null)),
+    rows: shown.map((r) => cols.map((c) => cell(r[c]))),
     count: shown.length,
     ...(rows.length > limit ? { total: rows.length, truncated: true } : {}),
   };
