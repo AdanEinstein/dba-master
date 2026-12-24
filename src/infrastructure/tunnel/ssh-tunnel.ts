@@ -19,16 +19,19 @@ export class SshTunnel implements Tunnel {
 
   // Conecta sob demanda e esquece o cliente quando ele cai: a próxima conexão do pool reconecta.
   private connect(): Promise<Client> {
-    return (this.client ??= new Promise<Client>((res, rej) => {
+    if (this.client) return this.client;
+    const p: Promise<Client> = new Promise<Client>((res, rej) => {
       const c = new Client();
+      // Só zera se ainda for ESTA tentativa: evento tardio de um cliente antigo não apaga o novo.
+      const forget = () => {
+        if (this.client === p) this.client = undefined;
+      };
       c.on("ready", () => res(c))
         .on("error", (e) => {
-          this.client = undefined;
+          forget();
           rej(e);
         })
-        .on("close", () => {
-          this.client = undefined;
-        })
+        .on("close", forget)
         .connect({
           host: this.cfg.host,
           port: this.cfg.port ?? 22,
@@ -41,7 +44,13 @@ export class SshTunnel implements Tunnel {
           keepaliveInterval: 15_000,
           keepaliveCountMax: 3,
         });
-    }));
+    });
+    // Cobre throw síncrono no executor (ex.: chave removida do disco): rejeição não fica memoizada.
+    p.catch(() => {
+      if (this.client === p) this.client = undefined;
+    });
+    this.client = p;
+    return p;
   }
 
   async open(dst: Endpoint): Promise<Endpoint> {

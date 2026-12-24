@@ -21,7 +21,9 @@ test("hostMatches: entrada com hash do known_hosts casa host e porta", () => {
 
 test("CommandTunnel: binário inexistente rejeita em vez de derrubar o processo", async () => {
   const tunnel = new CommandTunnel({ type: "command", command: "dba-master-binario-inexistente", listenPort: 1 });
+  const start = Date.now();
   await assert.rejects(tunnel.open({ host: "x", port: 1 }), /Falha ao iniciar comando de túnel/);
+  assert.ok(Date.now() - start < 5000, "a rejeição deve ser imediata, sem esperar o timeout da porta");
 });
 
 test("CommandTunnel: comando que sai na hora rejeita", async () => {
