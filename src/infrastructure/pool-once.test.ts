@@ -16,3 +16,10 @@ for (const [name, conn] of [
     await conn.close();
   });
 }
+
+test("pg: pool tem listener de error (queda de conexão ociosa não mata o processo)", async () => {
+  const conn = new PgConnection({ engine: "postgres", user: "", connectString: "postgresql://u:p@127.0.0.1:1/db" });
+  const pool = await (conn as any).getPool();
+  assert.ok(pool.listenerCount("error") >= 1);
+  await conn.close();
+});

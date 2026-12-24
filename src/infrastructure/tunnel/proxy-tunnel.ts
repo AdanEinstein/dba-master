@@ -14,6 +14,15 @@ export class ProxyTunnel implements Tunnel {
     this.proxy = new URL(cfg.url);
   }
 
+  // URL devolve usuário/senha percent-encoded; o proxy espera o valor cru.
+  private get user(): string {
+    return decodeURIComponent(this.proxy.username);
+  }
+
+  private get pass(): string {
+    return decodeURIComponent(this.proxy.password);
+  }
+
   async open(dst: Endpoint): Promise<Endpoint> {
     const isSocks = this.cfg.type === "socks" || this.proxy.protocol.startsWith("socks");
     const server = net.createServer((sock) => {
@@ -48,8 +57,8 @@ export class ProxyTunnel implements Tunnel {
         host: this.proxy.hostname,
         port: Number(this.proxy.port) || 1080,
         type,
-        userId: this.proxy.username || undefined,
-        password: this.proxy.password || undefined,
+        userId: this.user || undefined,
+        password: this.pass || undefined,
       },
       command: "connect",
       destination: { host: dst.host, port: dst.port },
@@ -60,9 +69,9 @@ export class ProxyTunnel implements Tunnel {
   private httpConnect(dst: Endpoint): Promise<net.Socket> {
     return new Promise((res, rej) => {
       const up = net.connect(Number(this.proxy.port) || 8080, this.proxy.hostname, () => {
-        const auth = this.proxy.username
+        const auth = this.user
           ? `Proxy-Authorization: Basic ${Buffer.from(
-              `${this.proxy.username}:${this.proxy.password}`,
+              `${this.user}:${this.pass}`,
             ).toString("base64")}\r\n`
           : "";
         up.write(

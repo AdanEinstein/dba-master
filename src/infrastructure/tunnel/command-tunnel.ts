@@ -16,12 +16,23 @@ export class CommandTunnel implements Tunnel {
     const host = this.cfg.listenHost ?? "127.0.0.1";
     const port = this.cfg.listenPort;
 
-    this.child = spawn(this.cfg.command, this.cfg.args ?? [], { stdio: "ignore" });
-    this.child.on("error", (e) => {
-      throw new Error(`Falha ao iniciar comando de túnel "${this.cfg.command}": ${e.message}`);
+    const child = spawn(this.cfg.command, this.cfg.args ?? [], { stdio: "ignore" });
+    this.child = child;
+    // Falhas do processo viram rejeição: um throw dentro do handler derrubaria o servidor.
+    const failed = new Promise<never>((_, rej) => {
+      child.once("error", (e) => rej(new Error(`Falha ao iniciar comando de túnel "${this.cfg.command}": ${e.message}`)));
+      child.once("exit", (code) => rej(new Error(`Comando de túnel "${this.cfg.command}" saiu (código ${code}) antes de abrir a porta.`)));
     });
-
-    await waitForPort(host, port, 15000);
+    failed.catch(() => {}); // depois do race, a saída normal no close() não vira unhandled rejection
+    let settled = false;
+    try {
+      await Promise.race([waitForPort(host, port, 15000, () => settled), failed]);
+    } catch (e) {
+      await this.close();
+      throw e;
+    } finally {
+      settled = true; // para o polling se o processo falhou antes de a porta abrir
+    }
     return { host, port };
   }
 
@@ -32,7 +43,12 @@ export class CommandTunnel implements Tunnel {
 }
 
 // ponytail: poll simples até a porta aceitar conexão; timeout falha claro.
-async function waitForPort(host: string, port: number, timeoutMs: number): Promise<void> {
+async function waitForPort(
+  host: string,
+  port: number,
+  timeoutMs: number,
+  cancelled: () => boolean,
+): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const ok = await new Promise<boolean>((res) => {
@@ -43,7 +59,7 @@ async function waitForPort(host: string, port: number, timeoutMs: number): Promi
         })
         .on("error", () => res(false));
     });
-    if (ok) return;
+    if (ok || cancelled()) return;
     if (Date.now() > deadline) {
       throw new Error(`Túnel por comando: porta ${host}:${port} não abriu em ${timeoutMs}ms.`);
     }
