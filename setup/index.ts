@@ -445,7 +445,9 @@ async function askScope(message: string): Promise<boolean> {
 // Cria o diretório de dados do escopo e, no escopo projeto, garante .dba-master no .gitignore.
 function ensureScopeDir(isGlobal: boolean): string {
   const dir = scopeDir(isGlobal);
-  fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  // O mode do mkdir só vale na criação.
+  try { fs.chmodSync(dir, 0o700); } catch { /* Windows */ }
   if (!isGlobal) {
     const gitignorePath = resolve(process.cwd(), ".gitignore");
     const ignoreEntry = "\n# DBA-Master\n.dba-master\n";
@@ -458,15 +460,29 @@ function ensureScopeDir(isGlobal: boolean): string {
   return dir;
 }
 
-// connections.json do escopo; inexistente → {}. JSON inválido → avisa e começa vazio.
+// connections.json pode ter senha em texto plano: só o dono lê.
+function writeSecret(path: string, text: string): void {
+  fs.writeFileSync(path, text, { mode: 0o600 });
+  try { fs.chmodSync(path, 0o600); } catch { /* Windows */ }
+}
+
+// connections.json do escopo; inexistente → {}. JSON inválido → aborta (nunca sobrescreve).
 function readConnections(jsonPath: string): Record<string, any> {
   if (!fs.existsSync(jsonPath)) return {};
   try { return JSON.parse(fs.readFileSync(jsonPath, "utf8")); }
-  catch { log.warn(`${jsonPath} não é um JSON válido — será recriado ao salvar.`); return {}; }
+  catch { throw new Error(`${jsonPath} não é um JSON válido — corrija o arquivo antes de continuar (não sobrescrevi).`); }
+}
+
+// A TUI num stdin que não é terminal (CI, pipe) ficaria parada: falha com orientação.
+function requireTty(args: string[]): void {
+  if (args.length === 0 && !process.stdin.isTTY) {
+    throw new Error("Sem terminal interativo: passe as flags (veja 'npx -y dba-master@latest help').");
+  }
 }
 
 // Sem args → TUI. Com args → modo rápido (sem prompts): --agents <lista|all> [-g].
 export async function runInstaller(args: string[] = []) {
+  requireTty(args);
   const fast = args.length > 0;
   const { values } = parseArgs({ args, options: { agents: { type: "string" }, global: { type: "boolean", short: "g" } } });
 
@@ -516,7 +532,8 @@ export async function runInstaller(args: string[] = []) {
   for (const { agent, error } of failedAgents) {
     log.warn(`Falha ao instalar no agente '${agent}': ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (failedAgents.length < agents.length) log.success("Agentes configurados.");
+  if (failedAgents.length === agents.length) throw new Error("Nenhum agente foi configurado — veja os avisos acima.");
+  log.success("Agentes configurados.");
 
   // Emenda direto no configure: o usuário não precisa saber do segundo comando.
   const jsonPath = resolve(dbaMasterDir, "connections.json");
@@ -547,6 +564,7 @@ export async function runInstaller(args: string[] = []) {
 // Sem args → TUI. Com args → modo rápido: --agents <lista|all> [-g] [--purge].
 // --purge também apaga o .dba-master e as env vars persistidas das conexões.
 export async function runUninstaller(args: string[] = []) {
+  requireTty(args);
   const fast = args.length > 0;
   const { values } = parseArgs({ args, options: {
     agents: { type: "string" }, global: { type: "boolean", short: "g" }, purge: { type: "boolean" }
@@ -629,6 +647,8 @@ function configureFast(v: {
 }): void {
   const { name, engine } = v;
   if (!name || !engine || !v["connect-string"]) throw new Error("Modo rápido do configure exige --name, --engine e --connect-string.");
+  // O nome vira segmento de caminho do cache e tag no rc do shell.
+  if (!/^[\w.-]+$/.test(name)) throw new Error("--name: use só letras, números, _ . ou -");
   if (!["oracle", "postgres", "mysql", "sqlserver"].includes(engine)) throw new Error(`--engine inválido: ${engine}. Válidos: oracle, postgres, mysql, sqlserver.`);
   const isOracle = engine === "oracle";
   if (isOracle && !v.user) throw new Error("Oracle exige --user.");
@@ -640,7 +660,9 @@ function configureFast(v: {
   const connections: Record<string, any> = fs.existsSync(jsonPath) ? JSON.parse(fs.readFileSync(jsonPath, "utf8")) : {};
 
   let user = v.user ?? "";
-  let password = v.password;
+  const prev = connections[name] ?? {};
+  // Sem --password, mantém a senha salva (só se o engine não mudou).
+  let password = v.password ?? (prev.engine === engine ? prev.password : undefined);
   let connectString = v["connect-string"];
   if (v["env-ref"]) {
     const pairs: Array<[string, string]> = [];
@@ -656,7 +678,6 @@ function configureFast(v: {
   }
 
   const thick = !!v.thick || !!v["client-lib-dir"];
-  const prev = connections[name] ?? {};
   connections[name] = {
     engine,
     user,
@@ -670,12 +691,13 @@ function configureFast(v: {
     ...(prev.schemaFilter !== undefined ? { schemaFilter: prev.schemaFilter } : {}),
     ...(prev.tunnel ? { tunnel: prev.tunnel } : {})
   };
-  fs.writeFileSync(jsonPath, JSON.stringify(connections, null, 2));
+  writeSecret(jsonPath, JSON.stringify(connections, null, 2));
   console.log(`✓ Conexão '${name}' salva em ${jsonPath} (${v.writable ? "escrita liberada" : "read-only"}). Reinicie o MCP no agente para aplicar.`);
 }
 
 // Sem args → TUI. Com args → configureFast (ver flags lá).
 export async function runConfigure(args: string[] = []) {
+  requireTty(args);
   if (args.length > 0) {
     const { values } = parseArgs({ args, options: {
       name: { type: "string" }, engine: { type: "string" }, "connect-string": { type: "string" },
@@ -699,7 +721,7 @@ export async function runConfigure(args: string[] = []) {
 async function manageConnections(isGlobal: boolean): Promise<void> {
   const jsonPath = resolve(ensureScopeDir(isGlobal), "connections.json");
   const connections = readConnections(jsonPath);
-  const save = () => fs.writeFileSync(jsonPath, JSON.stringify(connections, null, 2));
+  const save = () => writeSecret(jsonPath, JSON.stringify(connections, null, 2));
   const pick = async (message: string) => must(await select({
     message,
     options: [

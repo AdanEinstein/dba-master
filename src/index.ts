@@ -32,7 +32,13 @@ if (process.argv[2] === "configure") {
 
 if (process.argv[2] === "generate") {
   const { runGenerate } = await import("../generator/index.js");
-  await runGenerate(process.argv.slice(3));
+  await runGenerate(process.argv.slice(3)).catch(fail);
+  // runGenerate sinaliza falha via process.exitCode.
+  process.exit(process.exitCode ?? 0);
+}
+
+if (process.argv[2] === "--version" || process.argv[2] === "-v" || process.argv[2] === "version") {
+  console.log("__VERSION__");
   process.exit(0);
 }
 
@@ -66,6 +72,7 @@ Comandos disponíveis:
                  --no-views           (Opcional) Ignora a compilação de views
                  --force              (Opcional) Força a recompilação
   help         Mostra esta mensagem de ajuda.
+  --version    Mostra a versão.
 
 Exemplos (modo rápido):
   npx -y dba-master@latest install --agents claude,cursor -g
@@ -77,6 +84,12 @@ Aviso: senha em flag fica no histórico do shell — prefira --env-ref (e limpe 
 Se nenhum comando for passado, o processo iniciará o MCP Server em stdio (para consumo pelos agentes).
 `);
   process.exit(0);
+}
+
+// Qualquer outro argumento é erro de digitação: sem isto, `instal` subia o servidor e ficava mudo.
+if (process.argv[2] !== undefined) {
+  console.error(`Comando desconhecido: ${process.argv[2]}. Rode 'npx -y dba-master@latest help'.`);
+  process.exit(1);
 }
 
 // Metadados exibidos pelo cliente MCP (lista de conectores) e guia de uso lido pelo modelo.
