@@ -168,7 +168,7 @@ export class MysqlQueries {
       SELECT kcu.TABLE_SCHEMA as owner, kcu.TABLE_NAME as table_name, kcu.COLUMN_NAME as column_name
       FROM information_schema.KEY_COLUMN_USAGE kcu
       JOIN information_schema.TABLE_CONSTRAINTS tc
-        ON kcu.CONSTRAINT_NAME = tc.CONSTRAINT_NAME AND kcu.TABLE_SCHEMA = tc.TABLE_SCHEMA
+        ON kcu.CONSTRAINT_NAME = tc.CONSTRAINT_NAME AND kcu.TABLE_SCHEMA = tc.TABLE_SCHEMA AND kcu.TABLE_NAME = tc.TABLE_NAME
       WHERE tc.CONSTRAINT_TYPE = '${type}' AND ${sc}
     `;
     return this.conn.query<{ owner: string, table_name: string, column_name: string }>(sql, params);

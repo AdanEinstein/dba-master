@@ -19,7 +19,7 @@ import type {
   ForeignKey,
 } from "../../domain/types.js";
 import { MysqlConnection } from "./mysql-connection.js";
-import { MysqlQueries, type MysqlFkRow } from "./mysql-queries.js";
+import { MysqlQueries, type MysqlColumnRow, type MysqlFkRow } from "./mysql-queries.js";
 
 export class MysqlProvider implements DatabaseProvider {
   public readonly engine = "mysql";
@@ -72,26 +72,12 @@ export class MysqlProvider implements DatabaseProvider {
   }
 
   async describeTable(table: string, schema?: string): Promise<TableSchema> {
-    const tRows = await this.queries.findTables(schema, table);
-    const tbl = tRows.find((r) => r.table_name.toLowerCase() === table.toLowerCase());
-    if (!tbl) {
-      throw new Error(`Tabela ${schema ? schema + "." : ""}${table} não encontrada no MySQL.`);
-    }
+    const tbl = await this.resolveTable(table, schema);
 
-    const cRows = await this.queries.findColumns(table, schema);
-    const columns: ColumnInfo[] = cRows.map((c) => ({
-      name: c.column_name,
-      dataType: c.data_type,
-      tsType: this.typeToTs(c.data_type),
-      nullable: c.nullable.toUpperCase() === "YES",
-      maxLength: c.data_length,
-      precision: c.data_precision,
-      scale: c.data_scale,
-      defaultValue: c.data_default,
-      comments: c.comments,
-    }));
+    const cRows = await this.queries.findColumns(tbl.table_name, tbl.owner);
+    const columns = mapColumns(cRows);
 
-    const fkRows = await this.queries.findFks(table, schema, "outgoing");
+    const fkRows = await this.queries.findFks(tbl.table_name, tbl.owner, "outgoing");
 
     const pkRows = await this.queries.findPrimaryKey(tbl.table_name, tbl.owner);
     const idxRows = await this.queries.findIndexes(tbl.table_name, tbl.owner);
@@ -117,42 +103,22 @@ export class MysqlProvider implements DatabaseProvider {
       tableName: tbl.table_name,
       columns,
       primaryKey,
-      foreignKeys: this.groupFks(fkRows),
+      foreignKeys: groupFks(fkRows),
       indexes,
       checkConstraints,
     };
   }
 
-  private groupFks(rows: MysqlFkRow[]): ForeignKey[] {
-    const map = new Map<string, ForeignKey>();
-    for (const r of rows) {
-      let fk = map.get(r.constraint_name);
-      if (!fk) {
-        fk = {
-          constraintName: r.constraint_name,
-          columns: [],
-          referencedTable: r.r_table,
-          referencedColumns: [],
-          referencedOwner: r.r_owner,
-        };
-        map.set(r.constraint_name, fk);
-      }
-      fk.columns.push(r.column_name);
-      fk.referencedColumns.push(r.r_column);
-    }
-    return Array.from(map.values());
-  }
-
   async getRelationships(table: string, schema?: string): Promise<Relationships> {
-    const outRows = await this.queries.findFks(table, schema, "outgoing");
-    const incRows = await this.queries.findFks(table, schema, "incoming");
-    const owner = schema ?? (outRows[0]?.owner || incRows[0]?.owner || "");
+    const tbl = await this.resolveTable(table, schema);
+    const outRows = await this.queries.findFks(tbl.table_name, tbl.owner, "outgoing");
+    const incRows = await this.queries.findFks(tbl.table_name, tbl.owner, "incoming");
 
     return {
-      owner,
-      tableName: table,
-      outgoing: this.groupFks(outRows),
-      incoming: this.groupFks(incRows),
+      owner: tbl.owner,
+      tableName: tbl.table_name,
+      outgoing: groupFks(outRows),
+      incoming: groupIncoming(incRows),
     };
   }
 
@@ -178,24 +144,10 @@ export class MysqlProvider implements DatabaseProvider {
   }
 
   async describeView(view: string, schema?: string): Promise<ViewSchema> {
-    const vRows = await this.queries.findViews(schema, view);
-    const v = vRows.find((r) => r.view_name.toLowerCase() === view.toLowerCase());
-    if (!v) {
-      throw new Error(`View ${schema ? schema + "." : ""}${view} não encontrada no MySQL.`);
-    }
+    const v = await this.resolveView(view, schema);
 
-    const cRows = await this.queries.findColumns(view, schema);
-    const columns: ColumnInfo[] = cRows.map((c) => ({
-      name: c.column_name,
-      dataType: c.data_type,
-      tsType: this.typeToTs(c.data_type),
-      nullable: c.nullable.toUpperCase() === "YES",
-      maxLength: c.data_length,
-      precision: c.data_precision,
-      scale: c.data_scale,
-      defaultValue: c.data_default,
-      comments: c.comments,
-    }));
+    const cRows = await this.queries.findColumns(v.view_name, v.owner);
+    const columns = mapColumns(cRows);
 
     return {
       owner: v.owner,
@@ -206,22 +158,41 @@ export class MysqlProvider implements DatabaseProvider {
   }
 
   async getDdl(name: string, schema?: string, objectType?: string): Promise<DdlResult> {
-    const isView = objectType?.toUpperCase() === 'VIEW';
-    const type = isView ? 'VIEW' : 'TABLE';
-    const target = schema ? `${schema}.${name}` : name;
+    const wanted = objectType?.toUpperCase();
+    if (wanted && wanted !== "TABLE" && wanted !== "VIEW") {
+      throw new Error(`get_ddl no MySQL suporta TABLE e VIEW; recebido '${objectType}'.`);
+    }
+
+    let type: "TABLE" | "VIEW";
+    let owner: string;
+    let objectName: string;
+    if (wanted === "VIEW") {
+      const v = await this.resolveView(name, schema);
+      [type, owner, objectName] = ["VIEW", v.owner, v.view_name];
+    } else if (wanted === "TABLE") {
+      const t = await this.resolveTable(name, schema);
+      [type, owner, objectName] = ["TABLE", t.owner, t.table_name];
+    } else {
+      const t = await this.lookupTable(name, schema);
+      if (t) {
+        [type, owner, objectName] = ["TABLE", t.owner, t.table_name];
+      } else {
+        const v = await this.lookupView(name, schema);
+        if (!v) throw new Error(`Objeto não encontrado: ${schema ? schema + "." : ""}${name}`);
+        [type, owner, objectName] = ["VIEW", v.owner, v.view_name];
+      }
+    }
+
+    const q = (s: string) => "`" + s.replace(/`/g, "``") + "`";
+    const target = `${q(owner)}.${q(objectName)}`;
     try {
       const rows = await this.conn.query<any>(`SHOW CREATE ${type} ${target}`);
       if (rows.length === 0) throw new Error(`Objeto não encontrado: ${target}`);
-      
+
       const row = rows[0];
-      const ddl = isView ? row['Create View'] : row['Create Table'];
-      
-      return {
-        owner: schema || "",
-        objectName: name,
-        objectType: type as "TABLE" | "VIEW",
-        ddl,
-      };
+      const ddl = type === "VIEW" ? row["Create View"] : row["Create Table"];
+
+      return { owner, objectName, objectType: type, ddl };
     } catch (e) {
       throw new Error(`Erro ao gerar DDL para ${target}: ${(e as Error).message}`);
     }
@@ -293,4 +264,97 @@ export class MysqlProvider implements DatabaseProvider {
   async close(): Promise<void> {
     await this.conn.close();
   }
+
+  // --- privados ----------------------------------------------------------
+
+  /** Owner + nome canônico da tabela; undefined se não existe, erro se ambígua. */
+  private async lookupTable(table: string, schema?: string): Promise<{ owner: string; table_name: string } | undefined> {
+    const rows = await this.queries.findTables(schema, table);
+    return single(rows.filter((r) => r.table_name.toLowerCase() === table.toLowerCase()), "Tabela", table);
+  }
+
+  private async lookupView(view: string, schema?: string): Promise<{ owner: string; view_name: string; text: string } | undefined> {
+    const rows = await this.queries.findViews(schema, view);
+    return single(rows.filter((r) => r.view_name.toLowerCase() === view.toLowerCase()), "View", view);
+  }
+
+  private async resolveTable(table: string, schema?: string): Promise<{ owner: string; table_name: string }> {
+    const tbl = await this.lookupTable(table, schema);
+    if (!tbl) throw new Error(`Tabela ${schema ? schema + "." : ""}${table} não encontrada no MySQL.`);
+    return tbl;
+  }
+
+  private async resolveView(view: string, schema?: string): Promise<{ owner: string; view_name: string; text: string }> {
+    const v = await this.lookupView(view, schema);
+    if (!v) throw new Error(`View ${schema ? schema + "." : ""}${view} não encontrada no MySQL.`);
+    return v;
+  }
+}
+
+/** Exige um único schema entre os achados; lista vazia → undefined. */
+function single<T extends { owner: string }>(rows: T[], label: string, name: string): T | undefined {
+  const owners = [...new Set(rows.map((r) => r.owner))];
+  if (owners.length > 1) {
+    throw new Error(`${label} ${name} existe em múltiplos schemas: ${owners.join(", ")}. Informe 'schema'.`);
+  }
+  return rows[0];
+}
+
+// --- Colunas / FKs (linhas MySQL → DTO) -----------------------------------
+
+function mapColumns(rows: MysqlColumnRow[]): ColumnInfo[] {
+  return rows.map((c): ColumnInfo => ({
+    name: c.column_name,
+    dataType: c.data_type,
+    nullable: c.nullable.toUpperCase() === "YES",
+    dataLength: c.data_length ?? undefined,
+    dataPrecision: c.data_precision,
+    dataScale: c.data_scale,
+    dataDefault: c.data_default,
+    // MySQL devolve '' para coluna sem comentário.
+    comment: c.comments || null,
+  }));
+}
+
+function groupFks(rows: MysqlFkRow[]): ForeignKey[] {
+  const map = new Map<string, ForeignKey>();
+  for (const r of rows) {
+    let fk = map.get(r.constraint_name);
+    if (!fk) {
+      fk = {
+        constraintName: r.constraint_name,
+        columns: [],
+        referencedTable: r.r_table,
+        referencedColumns: [],
+        referencedOwner: r.r_owner,
+      };
+      map.set(r.constraint_name, fk);
+    }
+    fk.columns.push(r.column_name);
+    fk.referencedColumns.push(r.r_column);
+  }
+  return Array.from(map.values());
+}
+
+/** Entrada: columns = colunas da tabela filha; referencedColumns = colunas desta tabela. */
+function groupIncoming(rows: MysqlFkRow[]): ForeignKey[] {
+  const map = new Map<string, ForeignKey>();
+  for (const r of rows) {
+    // Nome de FK só é único por schema: filhas de schemas diferentes não podem se fundir.
+    const key = `${r.owner}.${r.table_name}.${r.constraint_name}`;
+    let fk = map.get(key);
+    if (!fk) {
+      fk = {
+        constraintName: r.constraint_name,
+        columns: [],
+        referencedTable: r.table_name,
+        referencedColumns: [],
+        referencedOwner: r.owner,
+      };
+      map.set(key, fk);
+    }
+    fk.columns.push(r.column_name);
+    fk.referencedColumns.push(r.r_column);
+  }
+  return Array.from(map.values());
 }
