@@ -299,12 +299,31 @@ export function generateInterface(
 
 /** Classifica um statement: true = escrita (DML/DDL/PLSQL), false = leitura (SELECT/WITH/EXPLAIN). */
 export function isWriteStatement(sql: string): boolean {
-  const cleaned = sql
-    .replace(/--[^\n]*/g, " ") // comentários de linha
-    .replace(/\/\*[\s\S]*?\*\//g, " ") // comentários de bloco
-    .trim();
-  const first = cleaned.split(/\s+/)[0]?.toUpperCase() ?? "";
-  return !["SELECT", "WITH", "EXPLAIN"].includes(first);
+  // ponytail: continua sendo guarda por primeiro token, não parser SQL. O scanner só
+  // garante que o token lido aqui é o mesmo que o banco vai executar; na dúvida, escrita.
+  let i = 0;
+  for (;;) {
+    while (i < sql.length && /[\s(]/.test(sql[i])) i++;
+    if (sql.startsWith("--", i)) {
+      const next = sql[i + 2];
+      if (next !== undefined && !/\s/.test(next)) return true; // MySQL: "--x" não é comentário
+      const nl = sql.indexOf("\n", i);
+      if (nl < 0) return true; // só comentário
+      i = nl + 1;
+      continue;
+    }
+    if (sql.startsWith("/*", i)) {
+      if (sql[i + 2] === "!" || sql.startsWith("M!", i + 2)) return true; // executável no MySQL/MariaDB
+      const end = sql.indexOf("*/", i + 2);
+      if (end < 0) return true; // não terminado
+      if (sql.slice(i + 2, end + 1).includes("/*")) return true; // aninhado (inclui "/*/"): engines divergem
+      i = end + 2;
+      continue;
+    }
+    break;
+  }
+  const word = /^[A-Za-z_][\w$#]*/.exec(sql.slice(i))?.[0].toUpperCase() ?? "";
+  return !["SELECT", "WITH", "EXPLAIN"].includes(word);
 }
 
 function toPascalCase(name: string): string {

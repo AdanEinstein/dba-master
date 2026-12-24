@@ -73,4 +73,28 @@ assert.equal(isWriteStatement("DROP TABLE t"), true);
 assert.equal(isWriteStatement("MERGE INTO t ..."), true);
 assert.equal(isWriteStatement("BEGIN foo(); END;"), true);
 
+// Leituras válidas que a guarda não pode bloquear
+assert.equal(isWriteStatement("SELECT*FROM t"), false);
+assert.equal(isWriteStatement("select(1)"), false);
+assert.equal(isWriteStatement("(SELECT 1) UNION (SELECT 2)"), false);
+assert.equal(isWriteStatement("/* a */ -- b\nSELECT 1"), false);
+assert.equal(isWriteStatement("EXPLAIN SELECT 1"), false);
+
+// O primeiro token lido pela guarda tem de ser o mesmo que o banco executa
+assert.equal(isWriteStatement("/* -- */ UPDATE t SET a=1"), true);
+assert.equal(isWriteStatement("/* /* */ UPDATE t SET a=1"), true);
+assert.equal(isWriteStatement("/* /* */ SELECT 1 */ UPDATE t SET a=1"), true);
+assert.equal(isWriteStatement("/* /* */ */ UPDATE t SET a=1"), true);
+assert.equal(isWriteStatement("/* /*/ SELECT 1 */ */ UPDATE t SET a=1"), true); // abertura sobreposta ao fechamento
+assert.equal(isWriteStatement("/*! UPDATE t SET a=1 */ SELECT 1"), true);
+assert.equal(isWriteStatement("/*M! UPDATE t SET a=1 */ SELECT 1"), true);
+assert.equal(isWriteStatement("/* SELECT 1"), true); // não terminado
+assert.equal(isWriteStatement("--x\nSELECT 1"), true); // MySQL: "--x" não é comentário
+assert.equal(isWriteStatement("-- só comentário"), true);
+assert.equal(isWriteStatement("/* só comentário */"), true);
+assert.equal(isWriteStatement("SELECT_X"), true);
+assert.equal(isWriteStatement("SELECTX"), true);
+assert.equal(isWriteStatement(""), true);
+assert.equal(isWriteStatement("   "), true);
+
 console.log("ok — domain/types.test.ts passou");
