@@ -47,4 +47,27 @@ const inv2: SchemaInventory = {
 };
 assert.equal(inferImplicitFks(inv2)[0]?.confidence, "medium", "tipos divergentes → medium");
 
+// Mesma tabela em vários schemas: CLIENTE(ID) em cada um de `owners`, e A.PEDIDO.CLIENTE_ID.
+const multi = (owners: string[]): SchemaInventory => ({
+  columns: [
+    ...owners.map((owner) => ({ owner, table: "CLIENTE", column: "ID", dataType: "NUMBER" })),
+    { owner: "A", table: "PEDIDO", column: "CLIENTE_ID", dataType: "NUMBER" },
+  ],
+  primaryKeys: owners.map((owner) => ({ owner, table: "CLIENTE", column: "ID" })),
+  declaredFkColumns: [],
+});
+
+// Prefere a tabela do mesmo schema.
+const same = inferImplicitFks(multi(["A", "B"]))[0];
+assert.equal(same?.to, "A.CLIENTE.ID");
+assert.equal(same.confidence, "high");
+
+// Único candidato em outro schema → medium.
+const other = inferImplicitFks(multi(["B"]))[0];
+assert.equal(other?.to, "B.CLIENTE.ID");
+assert.equal(other.confidence, "medium");
+
+// Candidatos em dois schemas alheios → ambíguo, nada é inferido.
+assert.deepEqual(inferImplicitFks(multi(["B", "C"])), []);
+
 console.log("infer-relationships: OK");

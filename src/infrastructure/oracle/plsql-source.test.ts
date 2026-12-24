@@ -71,3 +71,12 @@ test("alterCompileSql por tipo", () => {
   assert.throws(() => alterCompileSql("TABLE", "APP", "T"), /não é compilável/);
   assert.throws(() => alterCompileSql("PACKAGE", "APP", 'X" COMPILE; DROP'), /inválido/);
 });
+
+test("parsePlsqlSource reconhece FORCE EDITIONABLE (ordem do DBMS_METADATA)", () => {
+  const units = parsePlsqlSource("CREATE OR REPLACE FORCE EDITIONABLE VIEW app.v AS SELECT 1 AS x FROM dual\n/\n");
+  assert.equal(units.length, 1);
+  assert.deepEqual(
+    [units[0].kind, units[0].type, units[0].owner, units[0].name],
+    ["plsql", "VIEW", "APP", "V"],
+  );
+});

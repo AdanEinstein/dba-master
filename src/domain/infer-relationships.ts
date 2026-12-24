@@ -27,11 +27,21 @@ function baseName(col: string): string {
     .replace(/[_](ID|CODIGO|COD|FK|KEY|SK)$/, "");
 }
 
-/** Casa o nome-base contra tabelas com PK de coluna única (singular/plural simples). */
-function matchTable(base: string, byTable: Map<string, SchemaKeyColumn>): SchemaKeyColumn | undefined {
+/**
+ * Casa o nome-base contra tabelas com PK de coluna única (singular/plural simples).
+ * Prefere o schema da própria coluna; de outro schema só aceita candidato único.
+ */
+function matchTable(
+  base: string,
+  owner: string,
+  pkByOwnerTable: Map<string, SchemaKeyColumn>,
+  pksByTable: Map<string, SchemaKeyColumn[]>,
+): { pk: SchemaKeyColumn; sameSchema: boolean } | undefined {
   for (const cand of [base, base.replace(/S$/, ""), `${base}S`]) {
-    const hit = byTable.get(cand);
-    if (hit) return hit;
+    const own = pkByOwnerTable.get(norm(owner, cand));
+    if (own) return { pk: own, sameSchema: true };
+    const others = pksByTable.get(cand);
+    if (others?.length === 1) return { pk: others[0], sameSchema: false };
   }
   return undefined;
 }
@@ -46,11 +56,15 @@ export function inferImplicitFks(inv: SchemaInventory): ImpliedRelationship[] {
   const pkCols = new Map<string, number>();
   for (const p of inv.primaryKeys) pkCols.set(norm(p.owner, p.table), (pkCols.get(norm(p.owner, p.table)) ?? 0) + 1);
 
-  const singlePkByTable = new Map<string, SchemaKeyColumn>();
+  const pkByOwnerTable = new Map<string, SchemaKeyColumn>();
+  const pksByTable = new Map<string, SchemaKeyColumn[]>();
   const singlePkByColName = new Map<string, SchemaKeyColumn[]>();
   for (const p of inv.primaryKeys) {
     if (pkCols.get(norm(p.owner, p.table)) !== 1) continue;
-    singlePkByTable.set(p.table.toUpperCase(), p);
+    pkByOwnerTable.set(norm(p.owner, p.table), p);
+    const sameName = pksByTable.get(p.table.toUpperCase()) ?? [];
+    sameName.push(p);
+    pksByTable.set(p.table.toUpperCase(), sameName);
     const arr = singlePkByColName.get(p.column.toUpperCase()) ?? [];
     arr.push(p);
     singlePkByColName.set(p.column.toUpperCase(), arr);
@@ -66,14 +80,15 @@ export function inferImplicitFks(inv: SchemaInventory): ImpliedRelationship[] {
     if (declared.has(self) || isPk.has(self)) continue;
 
     const base = baseName(c.column);
-    const target = base.length >= 2 ? matchTable(base, singlePkByTable) : undefined;
-    if (target) {
+    const m = base.length >= 2 ? matchTable(base, c.owner, pkByOwnerTable, pksByTable) : undefined;
+    if (m) {
+      const target = m.pk;
       const compatible = bucket(c.dataType) === bucket(typeByCol.get(norm(target.owner, target.table, target.column)) ?? "");
       out.push({
         from: ref(c.owner, c.table, c.column),
         to: ref(target.owner, target.table, target.column),
-        confidence: compatible ? "high" : "medium",
-        evidence: `nome '${c.column}' → tabela ${target.table} (PK ${target.column})${compatible ? "" : "; tipos divergem"}`,
+        confidence: compatible && m.sameSchema ? "high" : "medium",
+        evidence: `nome '${c.column}' → tabela ${target.table} (PK ${target.column})${compatible ? "" : "; tipos divergem"}${m.sameSchema ? "" : "; outro schema"}`,
       });
       continue;
     }

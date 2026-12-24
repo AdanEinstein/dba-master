@@ -113,6 +113,10 @@ export class SqlServerProvider implements DatabaseProvider {
     if (!owner || !type) {
       const rows = await this.q.findObjectForDdl(name, schema);
       if (rows.length === 0) throw new Error(`Objeto não encontrado: ${name}`);
+      const owners = [...new Set(rows.map((r) => r.owner))];
+      if (!owner && owners.length > 1) {
+        throw new Error(`Objeto ${name} existe em múltiplos schemas: ${owners.join(", ")}. Informe 'schema'.`);
+      }
       owner = owner ?? rows[0].owner;
       type = type ?? rows[0].object_type;
     }
@@ -268,10 +272,11 @@ function groupOutgoing(rows: SsFkRow[]): ForeignKey[] {
 function groupIncoming(rows: SsFkRow[]): ForeignKey[] {
   const map = new Map<string, ForeignKey>();
   for (const r of rows) {
-    let fk = map.get(r.constraint_name);
+    const key = `${r.owner}|${r.table_name}|${r.constraint_name}`;
+    let fk = map.get(key);
     if (!fk) {
       fk = { constraintName: r.constraint_name, columns: [], referencedOwner: r.owner, referencedTable: r.table_name, referencedColumns: [] };
-      map.set(r.constraint_name, fk);
+      map.set(key, fk);
     }
     fk.columns.push(r.column_name);
     fk.referencedColumns.push(r.r_column);

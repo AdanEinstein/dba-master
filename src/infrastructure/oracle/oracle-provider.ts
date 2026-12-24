@@ -79,6 +79,10 @@ export class OracleProvider implements DatabaseProvider {
     const tab = table.toUpperCase();
     const outgoing = groupOutgoing(await this.q.findOutgoingFks(owner, tab));
     const incoming = groupIncoming(await this.q.findIncomingFks(owner, tab));
+    // Sem FKs nos dois sentidos pode ser tabela inexistente (resolveOwner confia no schema informado).
+    if (outgoing.length === 0 && incoming.length === 0 && (await this.q.findColumns(owner, tab)).length === 0) {
+      throw new Error(`Tabela não encontrada: ${owner}.${tab}`);
+    }
     return { owner, tableName: tab, outgoing, incoming };
   }
 
@@ -122,6 +126,10 @@ export class OracleProvider implements DatabaseProvider {
     if (!owner || !type) {
       const rows = await this.q.findObjectForDdl(obj, schema);
       if (rows.length === 0) throw new Error(`Objeto não encontrado: ${obj}`);
+      const owners = [...new Set(rows.map((r) => r.OWNER))];
+      if (!owner && owners.length > 1) {
+        throw new Error(`Objeto ${obj} existe em múltiplos schemas: ${owners.join(", ")}. Informe 'schema'.`);
+      }
       owner = owner ?? rows[0].OWNER;
       type = type ?? rows[0].OBJECT_TYPE;
     }
@@ -231,6 +239,10 @@ export class OracleProvider implements DatabaseProvider {
     if (!owner || !type) {
       const rows = await this.q.findObjectForDdl(name, owner);
       if (rows.length === 0) throw new Error(`Objeto não encontrado: ${name}`);
+      const owners = [...new Set(rows.map((r) => r.OWNER))];
+      if (!owner && owners.length > 1) {
+        throw new Error(`Objeto ${name} existe em múltiplos schemas: ${owners.join(", ")}. Informe 'schema'.`);
+      }
       owner = owner ?? rows[0].OWNER;
       type = type ?? rows[0].OBJECT_TYPE; // findObjectForDdl prioriza PACKAGE
     }
@@ -343,10 +355,11 @@ function groupOutgoing(rows: FkRow[]): ForeignKey[] {
 function groupIncoming(rows: FkRow[]): ForeignKey[] {
   const map = new Map<string, ForeignKey>();
   for (const r of rows) {
-    let fk = map.get(r.CONSTRAINT_NAME);
+    const key = `${r.OWNER}|${r.TABLE_NAME}|${r.CONSTRAINT_NAME}`;
+    let fk = map.get(key);
     if (!fk) {
       fk = { constraintName: r.CONSTRAINT_NAME, columns: [], referencedOwner: r.OWNER, referencedTable: r.TABLE_NAME, referencedColumns: [] };
-      map.set(r.CONSTRAINT_NAME, fk);
+      map.set(key, fk);
     }
     fk.columns.push(r.COLUMN_NAME);
     fk.referencedColumns.push(r.R_COLUMN);

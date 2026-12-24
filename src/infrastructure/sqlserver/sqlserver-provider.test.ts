@@ -53,3 +53,13 @@ test("túnel: porta default 1433 e rewrite preservam o resto da URL", () => {
   assert.equal(u.port, "54021");
   assert.equal(u.pathname, "/app");
 });
+
+test("getDdl: objeto em múltiplos schemas pede 'schema'", async () => {
+  const ss = new SqlServerProvider(
+    { engine: "sqlserver", user: "", connectString: "sqlserver://u:p@localhost/x" },
+    { connections: {}, cacheDir: "" },
+  );
+  (ss as any).conn.query = async (sql: string) =>
+    sql.includes("object_type") ? [{ owner: "a", object_type: "TABLE" }, { owner: "b", object_type: "TABLE" }] : [];
+  await assert.rejects(ss.getDdl("t"), /múltiplos schemas/);
+});
