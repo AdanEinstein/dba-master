@@ -18,9 +18,9 @@ export interface PgFkRow {
   position: number; r_owner: string; r_table: string; r_column: string;
 }
 export interface PgIndexRow { index_name: string; uniqueness: string; column_name: string }
-export interface PgRoutineRow { owner: string; object_name: string; object_type: string }
+export interface PgRoutineRow { owner: string; object_name: string; object_type: string; routine_oid: string }
 export interface PgArgumentRow {
-  argument_name: string | null; position: number; data_type: string | null; in_out: string;
+  routine_oid: string; argument_name: string | null; position: number; data_type: string | null; in_out: string;
 }
 export interface PgDdlColumnRow { name: string; type: string; not_null: boolean; default: string | null }
 export interface PgConstraintDefRow { name: string; def: string; contype: string }
@@ -359,7 +359,8 @@ export class PgQueries {
     }
     return this.conn.query<PgRoutineRow>(
       `SELECT n.nspname AS owner, p.proname AS object_name,
-              CASE p.prokind WHEN 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END AS object_type
+              CASE p.prokind WHEN 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END AS object_type,
+              p.oid::text AS routine_oid
          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE ${where}
         ORDER BY n.nspname, p.proname`,
@@ -367,22 +368,18 @@ export class PgQueries {
     );
   }
 
-  /**
-   * Argumentos via information_schema.parameters (specific_name = proname_oid).
-   * ponytail: casa por nome, então em rotinas sobrecarregadas os argumentos das
-   * variações aparecem juntos — raro; refinar por oid se necessário.
-   */
-  findArguments(owner: string, objectName: string): Promise<PgArgumentRow[]> {
+  /** Argumentos de várias rotinas em UMA query, por oid (não mistura sobrecargas). */
+  findArgumentsByOids(oids: string[]): Promise<PgArgumentRow[]> {
     return this.conn.query<PgArgumentRow>(
-      `SELECT par.parameter_name AS argument_name, par.ordinal_position AS position,
-              par.data_type, upper(par.parameter_mode) AS in_out
+      `SELECT p.oid::text AS routine_oid, par.parameter_name AS argument_name,
+              par.ordinal_position AS position, par.data_type, upper(par.parameter_mode) AS in_out
          FROM pg_proc p
          JOIN pg_namespace n ON n.oid = p.pronamespace
          JOIN information_schema.parameters par
            ON par.specific_schema = n.nspname AND par.specific_name = p.proname || '_' || p.oid
-        WHERE lower(n.nspname) = lower($1) AND lower(p.proname) = lower($2)
-        ORDER BY par.ordinal_position`,
-      [owner, objectName],
+        WHERE p.oid = ANY($1::oid[])
+        ORDER BY p.oid, par.ordinal_position`,
+      [oids],
     );
   }
 

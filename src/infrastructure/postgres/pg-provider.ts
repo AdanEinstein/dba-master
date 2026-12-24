@@ -116,6 +116,10 @@ export class PgProvider implements DatabaseProvider {
     if (!owner || !type) {
       const rows = await this.q.findObjectForDdl(name, schema);
       if (rows.length === 0) throw new Error(`Objeto não encontrado: ${name}`);
+      const owners = [...new Set(rows.map((r) => r.owner))];
+      if (!owner && owners.length > 1) {
+        throw new Error(`Objeto ${name} existe em múltiplos schemas: ${owners.join(", ")}. Informe 'schema'.`);
+      }
       owner = owner ?? rows[0].owner;
       type = type ?? rows[0].object_type;
     }
@@ -139,25 +143,25 @@ export class PgProvider implements DatabaseProvider {
     return { owner, objectName: name, objectType: type, ddl };
   }
 
-  async listProcedures(schema?: string, pattern?: string): Promise<ProcedureRef[]> {
+  // Argumentos em 1 query, só p/ os `limit` primeiros (os que a tool mostra).
+  // Os demais voltam sem detalhe — a tool os corta, mas a contagem total continua certa.
+  async listProcedures(schema?: string, pattern?: string, limit?: number): Promise<ProcedureRef[]> {
     const rows = await this.q.findRoutines(schema, pattern);
-    const out: ProcedureRef[] = [];
-    for (const r of rows) {
-      const args = await this.q.findArguments(r.owner, r.object_name);
-      out.push({
-        owner: r.owner,
-        name: r.object_name,
-        packageName: null,
-        objectType: r.object_type as "PROCEDURE" | "FUNCTION",
-        arguments: args.map((a) => ({
-          name: a.argument_name,
-          position: a.position,
-          dataType: a.data_type,
-          inOut: a.in_out,
-        })),
-      });
+    const head = rows.slice(0, limit ?? rows.length);
+    const args = new Map<string, ProcedureRef["arguments"]>();
+    if (head.length) {
+      for (const a of await this.q.findArgumentsByOids(head.map((r) => r.routine_oid))) {
+        if (!args.has(a.routine_oid)) args.set(a.routine_oid, []);
+        args.get(a.routine_oid)!.push({ name: a.argument_name, position: a.position, dataType: a.data_type, inOut: a.in_out });
+      }
     }
-    return out;
+    return rows.map((r) => ({
+      owner: r.owner,
+      name: r.object_name,
+      packageName: null,
+      objectType: r.object_type as "PROCEDURE" | "FUNCTION",
+      arguments: args.get(r.routine_oid) ?? [],
+    }));
   }
 
   // Postgres não tem packages nem scheduler nativo — as tools consultam
@@ -269,10 +273,11 @@ function groupOutgoing(rows: PgFkRow[]): ForeignKey[] {
 function groupIncoming(rows: PgFkRow[]): ForeignKey[] {
   const map = new Map<string, ForeignKey>();
   for (const r of rows) {
-    let fk = map.get(r.constraint_name);
+    const key = `${r.owner}|${r.table_name}|${r.constraint_name}`;
+    let fk = map.get(key);
     if (!fk) {
       fk = { constraintName: r.constraint_name, columns: [], referencedOwner: r.owner, referencedTable: r.table_name, referencedColumns: [] };
-      map.set(r.constraint_name, fk);
+      map.set(key, fk);
     }
     fk.columns.push(r.column_name);
     fk.referencedColumns.push(r.r_column);
