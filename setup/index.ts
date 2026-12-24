@@ -18,9 +18,9 @@ updateSettings({ messages: { cancel: "Cancelado", error: "Algo deu errado" } });
 const YN = { active: "Sim", inactive: "Não" };
 
 // Ctrl+C/Esc em qualquer prompt encerra limpo.
-function must<T>(v: T | symbol): T {
+function must<T>(v: T): Exclude<T, symbol> {
   if (isCancel(v)) { cancel("Cancelado."); process.exit(0); }
-  return v as T;
+  return v as Exclude<T, symbol>;
 }
 
 // Exemplo de connectString por engine, mostrado no prompt do configure.
