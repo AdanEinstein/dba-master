@@ -12,7 +12,7 @@ export interface PlsqlUnit {
 
 const IDENT = String.raw`("[^"]+"|[A-Za-z][\w$#]*)`;
 const HEADER = new RegExp(
-  String.raw`^CREATE\s+(?:OR\s+REPLACE\s+)?(?:(?:NON)?EDITIONABLE\s+)?(?:NO\s+)?(?:FORCE\s+)?` +
+  String.raw`^CREATE\s+(?:OR\s+REPLACE\s+)?(?:(?:(?:NON)?EDITIONABLE|NO\s+FORCE|FORCE)\s+)*` +
     String.raw`(PACKAGE\s+BODY|PACKAGE|PROCEDURE|FUNCTION|TRIGGER|TYPE\s+BODY|TYPE|VIEW)\s+` +
     String.raw`(?:${IDENT}\s*\.\s*)?${IDENT}`,
   "i",

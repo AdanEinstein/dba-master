@@ -49,3 +49,21 @@ test("listProcedures: 2 queries mesmo com muitas rotinas; IN quebra em lotes de 
   assert.equal(procs[7].arguments[0].name, "Y");
   assert.deepEqual(procs[8].arguments, []);
 });
+
+test("getRelationships: tabela inexistente com schema informado dá erro", async () => {
+  const { p } = stubbed(() => []);
+  await assert.rejects(p.getRelationships("NAO_EXISTE", "APP"), /Tabela não encontrada/);
+});
+
+test("compileObject: objeto em múltiplos schemas pede 'schema'", async () => {
+  const { p, calls } = stubbed((sql) =>
+    sql.includes("o.object_type IN")
+      ? [{ OWNER: "APP", OBJECT_TYPE: "PACKAGE" }, { OWNER: "APP_HML", OBJECT_TYPE: "PACKAGE" }]
+      : [],
+  );
+  // Stub também do execDdl: sem o erro de ambiguidade, o teste não pode tocar em conexão real.
+  (p as any).conn.execute = async () => {};
+  (p as any).q.execDdl = async () => {};
+  await assert.rejects(p.compileObject({ name: "PKG_X" }), /múltiplos schemas/);
+  assert.equal(calls.length, 1, "nada além da busca do objeto");
+});
