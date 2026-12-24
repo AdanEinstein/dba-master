@@ -142,3 +142,24 @@ test("configure rejeita nome de conexão inválido", { skip: process.platform ==
   );
   assert.equal(fs.existsSync(join(dir, ".dba-master")), false);
 }));
+
+test("uninstall funciona com connections.json inválido e não toca no arquivo", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const file = join(dir, ".dba-master", "connections.json");
+  const original = "{ inválido";
+  fs.mkdirSync(join(dir, ".dba-master"));
+  fs.writeFileSync(file, original);
+  await runUninstaller(["--agents", "claude"]);
+  assert.equal(fs.readFileSync(file, "utf8"), original);
+}));
+
+test("install mantém o symlink da config e grava no alvo", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const real = join(dir, "dotfiles", "mcp.json");
+  const link = join(dir, ".mcp.json");
+  fs.mkdirSync(join(dir, "dotfiles"));
+  fs.writeFileSync(real, '{ "mcpServers": { "outro": {} } }');
+  fs.symlinkSync(real, link);
+  await runInstaller(["--agents", "claude"]);
+  assert.ok(fs.lstatSync(link).isSymbolicLink());
+  const { mcpServers } = JSON.parse(fs.readFileSync(real, "utf8"));
+  assert.ok(mcpServers.outro && mcpServers["dba-master"]);
+}));

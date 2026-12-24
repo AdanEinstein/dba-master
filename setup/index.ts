@@ -466,11 +466,18 @@ function writeSecret(path: string, text: string): void {
   try { fs.chmodSync(path, 0o600); } catch { /* Windows */ }
 }
 
-// connections.json do escopo; inexistente → {}. JSON inválido → aborta (nunca sobrescreve).
-function readConnections(jsonPath: string): Record<string, any> {
+// connections.json do escopo; inexistente → {}. JSON inválido → aborta (quem grava não pode
+// sobrescrever); com tolerant, só para leitura: avisa, devolve {} e não toca no arquivo.
+function readConnections(jsonPath: string, tolerant = false): Record<string, any> {
   if (!fs.existsSync(jsonPath)) return {};
   try { return JSON.parse(fs.readFileSync(jsonPath, "utf8")); }
-  catch { throw new Error(`${jsonPath} não é um JSON válido — corrija o arquivo antes de continuar (não sobrescrevi).`); }
+  catch {
+    if (tolerant) {
+      log.warn(`${jsonPath} não é um JSON válido — mantive o arquivo como está.`);
+      return {};
+    }
+    throw new Error(`${jsonPath} não é um JSON válido — corrija o arquivo antes de continuar (não sobrescrevi).`);
+  }
 }
 
 // A TUI num stdin que não é terminal (CI, pipe) ficaria parada: falha com orientação.
@@ -538,7 +545,7 @@ export async function runInstaller(args: string[] = []) {
   // Emenda direto no configure: o usuário não precisa saber do segundo comando.
   const jsonPath = resolve(dbaMasterDir, "connections.json");
   if (!fast) {
-    const hasConns = Object.keys(readConnections(jsonPath)).length > 0;
+    const hasConns = Object.keys(readConnections(jsonPath, true)).length > 0;
     const now = must(await confirm({ ...YN,
       message: hasConns ? "Revisar as conexões de banco agora?" : "Configurar a conexão com o banco agora?",
       initialValue: !hasConns
@@ -546,7 +553,7 @@ export async function runInstaller(args: string[] = []) {
     if (now) await manageConnections(isGlobal);
   }
 
-  const missingConns = Object.keys(readConnections(jsonPath)).length === 0;
+  const missingConns = Object.keys(readConnections(jsonPath, true)).length === 0;
   note(
     [
       `Dados e credenciais em:`,
@@ -580,7 +587,7 @@ export async function runUninstaller(args: string[] = []) {
   const isGlobal = fast ? !!values.global : await askScope("De qual escopo remover?");
   const dbaMasterDir = scopeDir(isGlobal);
   const scopeJson = resolve(dbaMasterDir, "connections.json");
-  const conns = readConnections(scopeJson);
+  const conns = readConnections(scopeJson, true);
   const nConns = Object.keys(conns).length;
 
   // Purge é irreversível (apaga credenciais): uma pergunta só, com o alvo explícito e padrão "não".

@@ -3,7 +3,7 @@
 // comando `npx -y dba-master` (não um path local). Credenciais e settings NÃO vão na config
 // do agente — vivem no connections.json (rode `npx -y dba-master configure`).
 // ponytail: JSON nativo (sem python/jq); só configs globais (~), sem arquivos por-projeto.
-import { mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, statSync, chmodSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, statSync, chmodSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -23,6 +23,8 @@ function updateJson(file: string, mutate: (data: Record<string, unknown>) => voi
   let data: Record<string, unknown> = {};
   let mode: number | undefined;
   if (existsSync(file)) {
+    // Config que é symlink (dotfiles): grava no alvo, senão o rename troca o link por um arquivo comum.
+    file = realpathSync(file);
     const raw = readFileSync(file, "utf8");
     try {
       data = JSON.parse(raw);
