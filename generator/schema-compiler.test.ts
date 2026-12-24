@@ -73,4 +73,16 @@ assert.equal(r2.tables, 2);
 assert.equal(r2.views, 0);
 assert.ok(!existsSync(join(dir2, "test_conn", "HR", "EMP_VIEW.ts")));
 
+// inventário falhou: as implícitas já gravadas são herdadas
+const empFile = join(dir, "test_conn", "HR", "EMPLOYEES.ts");
+const semInventario = { ...stub, getSchemaInventory: async () => { throw new Error("sem acesso"); } };
+const r3 = await generateInterfaces(semInventario, dir, "test_conn");
+assert.equal(r3.errors[0]?.name, "infer_relationships");
+assert.match(readFileSync(empFile, "utf8"), /FK implícita/);
+
+// inventário ok e tabela sem FK inferida: as implícitas antigas são apagadas
+const inventarioVazio = { ...stub, getSchemaInventory: async () => ({ columns: [], primaryKeys: [], declaredFkColumns: [] }) };
+await generateInterfaces(inventarioVazio, dir, "test_conn");
+assert.doesNotMatch(readFileSync(empFile, "utf8"), /FK implícita|\/\/ implied:/);
+
 console.log("ok — schema-compiler.test.ts passou");

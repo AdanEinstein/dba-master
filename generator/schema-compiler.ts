@@ -61,11 +61,13 @@ export async function generateInterfaces(
   // FKs implícitas: 1 varredura do schema inteiro, agrupada por tabela de origem.
   // ponytail: degrada p/ vazio se o inventário falhar — não derruba o generate inteiro.
   const impliedByTable = new Map<string, ImpliedRelationship[]>();
+  let inferred = false;
   try {
     for (const r of inferImplicitFks(await db.getSchemaInventory(opts.schema))) {
       const key = r.from.split(".").slice(0, -1).join("."); // OWNER.TABLE
       (impliedByTable.get(key) ?? impliedByTable.set(key, []).get(key)!).push(r);
     }
+    inferred = true;
   } catch (e) {
     errors.push({ name: "infer_relationships", error: msg(e) });
   }
@@ -86,7 +88,8 @@ export async function generateInterfaces(
         primaryKey: s.primaryKey,
         foreignKeys: s.foreignKeys,
         incoming,
-        impliedForeignKeys: impliedByTable.get(`${s.owner}.${s.tableName}`),
+        // [] apaga implícitas obsoletas; undefined (inventário falhou) herda as do arquivo.
+        impliedForeignKeys: inferred ? (impliedByTable.get(`${s.owner}.${s.tableName}`) ?? []) : undefined,
         checkConstraints: s.checkConstraints,
         indexes: s.indexes,
       };

@@ -39,8 +39,9 @@ export function register(server: McpServer, provider: ProviderManager, cfg: Conf
 
         const s = await db.describeView(view, schema);
         const cacheFile = await writeTableCache(
-          cfg.cacheDir, resolvedName, s.owner, s.viewName, s.columns, db.typeToTs.bind(provider),
+          cfg.cacheDir, resolvedName, s.owner, s.viewName, s.columns, db.typeToTs.bind(db),
           { kind: "view", lastDdlTime: s.lastDdlTime, comment: s.comment, freshToken: fresh?.token },
+          force,
         );
         // Só o ponteiro, igual ao cache-hit. O SQL da view sai por get_ddl.
         return jsonResult({
