@@ -82,6 +82,10 @@ o erro como JSON em vez de derrubar a chamada.
    como terceiro argumento **só** se a tool o recebe. Sem esse registro a tool
    existe mas nunca é exposta.
 
+   - Se a tool **escreve ou é destrutiva**, adicione o nome ao mapa `NOT_READ_ONLY`
+     em `src/mcp/register.ts`. Sem isso ela é anunciada como somente leitura
+     (`readOnlyHint: true`) e o cliente pode aprová-la automaticamente.
+
 4. **Documente em `docs/tools.md`.** Adicione uma linha na tabela: nome, o que
    faz, parâmetros. É a fonte que descreve a superfície MCP.
 

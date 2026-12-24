@@ -19,12 +19,12 @@ linhas existiam) e `truncated: true`. Para ver o resto: refine `schema`/`pattern
 `limit`. Não há cursor.
 
 > **Segurança:** nenhuma tool retorna credenciais. `list_connections` devolve só os *nomes*
-> das conexões — nunca `user`, `password` ou `connectString`. Segredos ficam fora do output
+> das conexões e o engine de cada uma — nunca `user`, `password` ou `connectString`. Segredos ficam fora do output
 > das tools e, com `${VAR}`, fora do próprio `connections.json`.
 
 | Tool | O que faz | Parâmetros |
 |---|---|---|
-| `list_connections` | Lista os **nomes** das conexões mapeadas (sem credenciais); `writable` = as com `readOnly: false` | - |
+| `list_connections` | Lista os **nomes** das conexões mapeadas (sem credenciais); `writable` = as com `readOnly: false`; `engines` = engine de cada conexão. `hint` aparece quando não há conexão ou o `connections.json` não pôde ser lido | - |
 | `list_tables` | Lista tabelas (owner, nome, num_rows) | `schema?`, `pattern?`, `limit?` |
 | `search_tables` | Busca tabelas por substring do nome (case-insensitive) | `pattern`, `schema?`, `limit?` |
 | `describe_table` | Grava a interface `.ts` da tabela em cache (colunas, PK, FKs, índices, CHECK, comentários) e devolve **só o ponteiro** (`cacheFile`, `owner`, `tableName`, `columnCount`) — **leia o `.ts`**. `force` refaz o describe, mas o retorno continua sendo o ponteiro | `table`, `schema?`, `force?` |
@@ -37,29 +37,33 @@ linhas existiam) e `truncated: true`. Para ver o resto: refine `schema`/`pattern
 | `list_procedures` | Procedures/functions standalone com assinatura de parâmetros (nome, tipo, IN/OUT) | `schema?`, `pattern?`, `limit?` |
 | `list_packages` | Packages e seus subprogramas, cada um com assinatura | `schema?`, `pattern?`, `limit?` |
 | `list_schedulers_jobs` | Jobs agendados (ação, agendamento, estado, próxima execução) | `schema?`, `pattern?`, `limit?` |
-| `run_sql` | Executa SQL; com `readOnly` (da conexão) só permite `SELECT`/`WITH`. Corte em `maxRows` vem marcado com `truncated` | `sql`, `maxRows?` |
+| `run_sql` | Executa SQL; com `readOnly` (da conexão) só permite `SELECT`/`WITH`/`EXPLAIN`. Escrita devolve `{ rowCount }` (linhas afetadas; no Oracle já commitada). Corte em `maxRows` vem marcado com `truncated` | `sql`, `maxRows?` |
 | `compile_object` | **Só Oracle, DDL.** Recompila objeto existente (`ALTER ... COMPILE [BODY]`) ou executa script de deploy — `sourceFile` (caminho; qualquer tamanho; encoding por BOM > UTF-8 > windows-1252, ou `encoding` explícito) ou `source` inline. Script SQL*Plus numa sessão só, com autoCommit: PL/SQL e blocos anônimos até `/`, SQL solto até `;`, `EXEC` vira bloco, comandos `SET`/`PROMPT`/`SPOOL`/... pulados. Nunca aborta no meio: status por unidade `VALID`/`INVALID`/`EXECUTED`/`SKIPPED`/`FAILED` + erros (linha/coluna, de `ALL_ERRORS`). Outros engines: `{supported:false}`. Exige `readOnly: false` na conexão | `name?`, `source?` ou `sourceFile?`, `encoding?`, `schema?`, `objectType?` |
 | `pg_monitor` | **Só Postgres.** Monitoramento (leitura): sessões, locks, vacuum, bloat, índices, cache hit, WAL/checkpoints, replicação. Escolha a métrica em `check` (ver abaixo) | `check`, `limit?`, `orderBy?`, `idleMinutes?` |
-| `pg_kill_session` | **Só Postgres, destrutivo.** Cancela (`cancel`) ou derruba (`terminate`) uma sessão pelo `pid`. Exige `readOnly: false` na conexão | `pid`, `mode?` |
+| `pg_kill_session` | **Só Postgres, destrutivo.** Cancela (`cancel`) ou derruba (`terminate`) uma sessão pelo `pid`. Exige `readOnly: false` na conexão | `pid`, `mode?` (default `cancel`) |
 | `ora_monitor` | **Só Oracle.** Monitoramento (leitura): sessões, locks, top SQL, tablespace/segments, cache, índices, redo, Data Guard. Escolha a métrica em `check` (ver abaixo). Exige `SELECT_CATALOG_ROLE` | `check`, `limit?`, `orderBy?`, `idleMinutes?` |
-| `ora_kill_session` | **Só Oracle, destrutivo.** Cancela o SQL (`cancel`, 19c+) ou derruba (`kill`) uma sessão por `sid`+`serial`. Exige `readOnly: false` na conexão e `ALTER SYSTEM` | `sid`, `serial`, `mode?` |
+| `ora_kill_session` | **Só Oracle, destrutivo.** Cancela o SQL (`cancel`, 19c+) ou derruba (`kill`) uma sessão por `sid`+`serial`. Exige `readOnly: false` na conexão e `ALTER SYSTEM` | `sid`, `serial`, `mode` (obrigatório, sem default) |
 | `mysql_monitor` | **Só MySQL.** Monitoramento (leitura): sessões, locks, transações longas, top queries, engine status. Escolha a métrica em `check` (ver abaixo) | `check` |
-| `mysql_kill_session` | **Só MySQL, destrutivo.** Cancela (`query`) ou derruba (`connection`) uma sessão pelo `connectionId`. Exige `readOnly: false` na conexão | `connectionId`, `mode?` |
+| `mysql_kill_session` | **Só MySQL, destrutivo.** Cancela (`query`) ou derruba (`connection`) uma sessão pelo `connectionId`. Exige `readOnly: false` na conexão | `connectionId`, `mode?` (default `query`) |
 
 ## Parâmetros comuns
 
+- **`connectionName`** (opcional; obrigatório quando há mais de uma conexão): nome da conexão,
+  obtido via `list_connections`. Todas as tools exceto `list_connections` aceitam.
 - **`schema`** (opcional): escopa a um owner/schema específico. Omitido = todos os schemas
   acessíveis (Oracle: exclui os mantidos pela Oracle; Postgres: exclui `pg_*` e `information_schema`).
+  Em `get_ddl`/`compile_object`, se o nome existir em mais de um schema, a tool devolve erro
+  pedindo `schema`.
 - **`pattern`** (opcional nas listagens): substring do nome, case-insensitive.
 - **`limit`** (opcional nas listagens): teto de linhas, default 200. Ver *Formato colunar*.
 
 ## Capability flag
 
 Recursos que variam por banco (`list_packages`, `list_schedulers_jobs`) trazem um campo
-`supported`. Se o banco atual não tem o recurso, a resposta é `{ "supported": false, "engine": ... }`
-— sem erro e sem bloco colunar. No Oracle, ambos são `true`. No PostgreSQL e no SQL Server, ambos são `false`
-(não há packages PL/SQL nem scheduler acessível). No MySQL, `list_packages` é `false` mas
-`list_schedulers_jobs` é `true` (mapeado para MySQL Events).
+`supported`, que **só aparece quando é `false`**. Se o banco atual não tem o recurso, a resposta é `{ "supported": false, "engine": ... }`
+— sem erro e sem bloco colunar. No Oracle, os dois recursos existem. No PostgreSQL e no SQL Server, ambos são `false`
+(não há packages PL/SQL nem scheduler acessível). No MySQL, `list_packages` responde `supported: false`, mas
+`list_schedulers_jobs` funciona (mapeado para MySQL Events).
 
 ## `run_sql` e o modo read-only
 
@@ -138,12 +142,12 @@ a sessão informada por `connectionId`. Bloqueada quando a conexão está `readO
 
 Em cada `describe_table`/`describe_view`, o objeto vira `<cache>/<NOME_DA_CONEXAO>/<OWNER>/<NOME>.ts` com uma
 `interface` TypeScript (o cache é sempre `.dba-master/types`, ao lado do `connections.json`). O header marca
-`// kind: table`/`// kind: view`, um `hash` de integridade e um **token de frescor** (`// fresh: …`). Em bloco JSDoc, ele traz o 
-comentário do objeto, PK, `UNIQUE`, `CHECK`, relacionamentos e o comentário de cada coluna. A regeneração é
+`// kind: table`/`// kind: view`, a versão do formato (`// format:`), um `hash` de integridade e um **token de frescor** (`// fresh: …`). Em bloco JSDoc, ele traz o 
+comentário do objeto, PK, `UNIQUE`, índices não-únicos (`INDEX:`), `CHECK`, relacionamentos e o comentário de cada coluna. A regeneração é
 **incremental**: o builder valida o hash criptográfico do conteúdo novo e só reescreve no disco
 se houver mudança.
 
-**Consumo (fast-path):** antes do describe completo, `describe_table`/`describe_view` fazem **uma** query barata para obter o token de frescor do objeto (Oracle: `last_ddl_time`; MySQL: `COALESCE(UPDATE_TIME, CREATE_TIME)`; Postgres: `md5` de uma assinatura do catálogo). Se bate com o `// fresh:` do `.ts` (**HIT**), a tool pula o describe e retorna enxuto — `{ "cached": true, "cacheFile", "owner", "tableName"/"viewName", "columnCount" }`; **leia o `.ts`** para o schema. Em **MISS** (token diferente, arquivo ausente, cache legado sem `// fresh:`, ou engine sem sinal), roda o describe completo, reescreve o cache e devolve **o mesmo ponteiro** com `"cached": false`. O schema nunca vem inline — está no `.ts`. As respostas são **JSON compacto**.
+**Consumo (fast-path):** antes do describe completo, `describe_table`/`describe_view` fazem **uma** query barata para obter o token de frescor do objeto (Oracle: `last_ddl_time`; MySQL: `COALESCE(UPDATE_TIME, CREATE_TIME)`; Postgres: `md5` de uma assinatura do catálogo). Se bate com o `// fresh:` do `.ts` (**HIT**), a tool pula o describe e retorna enxuto — `{ "cached": true, "cacheFile", "owner", "tableName"/"viewName", "columnCount" }`; **leia o `.ts`** para o schema. Em **MISS** (token diferente, arquivo ausente, cache legado sem `// fresh:`, `// format:` antigo, ou engine sem sinal), roda o describe completo, reescreve o cache e devolve **o mesmo ponteiro** com `"cached": false`. O schema nunca vem inline — está no `.ts`. As respostas são **JSON compacto**.
 
 Passe `force: true` (ou `--force` no CLI) para ignorar o cache e refazer o describe completo.
 

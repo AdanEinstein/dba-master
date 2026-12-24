@@ -6,7 +6,7 @@ O domínio e as tools dependem de uma **interface** (`DatabaseProvider`), nunca 
 ou dialeto SQL concreto. O acoplamento a um banco específico vive só no seu adapter.
 
 ```
-mcp/tools  →  domain/database-provider (PORT)  ←  infrastructure/{oracle,postgres} (ADAPTERS)
+mcp/tools  →  domain/database-provider (PORT)  ←  infrastructure/{oracle,postgres,mysql,sqlserver} (ADAPTERS)
 ```
 
 ```
@@ -24,6 +24,14 @@ src/
       pg-connection.ts              # pool node-postgres + query() (binds $1)
       pg-queries.ts                 # SQL information_schema/pg_catalog
       pg-provider.ts                # implements DatabaseProvider: query + transforma linha→DTO + typeToTs
+    mysql/
+      mysql-connection.ts           # pool mysql2 + query()
+      mysql-queries.ts              # SQL information_schema
+      mysql-provider.ts             # implements DatabaseProvider: query + transforma linha→DTO + typeToTs
+    sqlserver/
+      sqlserver-connection.ts       # pool mssql + query()
+      sqlserver-queries.ts          # SQL sys.*
+      sqlserver-provider.ts         # implements DatabaseProvider: query + transforma linha→DTO + typeToTs
     tunnel/
       index.ts                      # withTunnel + parse/rewrite de endpoint + factory createTunnel
       ssh-tunnel.ts                 # bastion SSH via ssh2 (forwardOut + servidor local)
@@ -44,7 +52,11 @@ generator/                          # subcomando `npx -y dba-master@latest gener
 
 Fluxo de dependência unidirecional: `mcp` → port ← `infrastructure`, com `domain`
 compartilhado. Tools e domínio **nunca** importam `oracledb`, `ALL_*` nem `DBMS_METADATA` —
-tudo isso está isolado nos adapters de `infrastructure/` (`oracle/`, `postgres/`).
+tudo isso está isolado nos adapters de `infrastructure/` (`oracle/`, `postgres/`, `mysql/`, `sqlserver/`).
+
+A exceção são o monitoramento e as tools de kill: o SQL deles é específico de cada engine e vive
+em `mcp/tools/` (`monitor.tool.ts`, `ora-monitor.tool.ts`, `mysql-monitor.tool.ts` e os
+`*kill-session.tool.ts`), que conferem `db.engine`.
 
 ## Adicionar um banco novo
 
@@ -54,7 +66,12 @@ tudo isso está isolado nos adapters de `infrastructure/` (`oracle/`, `postgres/
 2. Adicionar um `case "<engine>"` no `createProvider` de `src/infrastructure/provider-manager.ts`.
 3. Selecionar via `"engine": "<engine>"` na conexão do `connections.json`.
 
-Nada muda em `domain/`, `mcp/tools/*` nem `index.ts`.
+Pontos adicionais fora do adapter:
+
+- engines aceitos em `setup/index.ts` (`ENGINE_OPTIONS`, `CONNECT_EXAMPLE`, `ENGINE_LABEL` e a lista do modo por flags, em `configureFast`);
+- `DEFAULT_PORTS` em `src/infrastructure/tunnel/index.ts` (porta padrão usada pelo túnel);
+- texto de ajuda em `src/index.ts`;
+- tools de monitor/kill em `mcp/tools/`, se o engine tiver.
 
 ## Cache incremental de tipos
 
@@ -73,7 +90,7 @@ ambos incrementais: a tool MCP `generate_interfaces` e o subcomando CLI `npx -y 
 ## Semântica do `readOnly`
 
 Configurado **por conexão** no `connections.json` (default `true`; só o booleano `false` libera),
-bloqueia **apenas** escrita (INSERT/UPDATE/DELETE/MERGE/DDL) no `run_sql` e os `*_kill_session`
+bloqueia **apenas** escrita (INSERT/UPDATE/DELETE/MERGE/DDL) no `run_sql`, o `compile_object` e os `*_kill_session`
 daquela conexão — liberar uma não afeta as outras. O `configure` pergunta por conexão e
 `list_connections` expõe as liberadas em `writable`. Toda leitura —
 SELECT, extração de DDL, leitura de procedures/packages/schedulers/metadados — é sempre

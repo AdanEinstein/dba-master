@@ -78,7 +78,7 @@ No Claude Code (CLI ou app desktop), o `dba-master` também instala como **plugi
 
 A partir do Claude Code 2.1.275, em um passo: `/plugin install dba-master --marketplace AdanEinstein/dba-master`.
 
-As conexões continuam vindo do `connections.json`: crie-as com `npx -y dba-master@latest configure`. Se você já registrou o servidor com `install`, rode `npx -y dba-master@latest uninstall --agents claude` antes, para não ficar com ele duplicado.
+As conexões continuam vindo do `connections.json`: crie-as com `npx -y dba-master@latest configure`. Se você já registrou o servidor com `install`, rode antes `npx -y dba-master@latest uninstall --agents claude` (escopo de projeto) ou `npx -y dba-master@latest uninstall --agents claude -g` (global, inclui o Claude Desktop), para não ficar com ele duplicado.
 
 ## 🧰 Tools MCP
 
@@ -110,8 +110,8 @@ Além das tools, o `install` entrega workflows (slash commands) que ensinam o ag
 
 ## 🔒 Segurança
 
-- **Credenciais nunca saem do servidor.** `list_connections` devolve só os *nomes* das conexões.
-- **Segredo fora do arquivo.** Qualquer campo do `connections.json` aceita `${NOME_DA_VAR}`, resolvida do ambiente no boot — o `configure` grava assim por padrão:
+- **Credenciais nunca saem do servidor.** `list_connections` devolve só os *nomes* das conexões e o engine de cada uma.
+- **Segredo fora do arquivo.** Qualquer campo do `connections.json` aceita `${NOME_DA_VAR}`, resolvida do ambiente no boot — na TUI o `configure` grava assim por padrão (por flags, com `--env-ref`):
 
   ```json
   {
@@ -136,6 +136,7 @@ npx -y dba-master@latest configure    # só gerenciar conexões
 npx -y dba-master@latest generate     # compila o schema inteiro em interfaces .ts
 npx -y dba-master@latest uninstall    # remove dos agentes
 npx -y dba-master@latest help         # todas as flags (modo sem prompts para script/CI)
+npx -y dba-master@latest --version    # versão instalada
 ```
 
 As conexões ficam em `./.dba-master/connections.json` (projeto, tem precedência) ou `~/.dba-master/connections.json` (global). Campos, túnel/proxy, modo sem prompts e configuração manual em [docs/instalacao.md](docs/instalacao.md).

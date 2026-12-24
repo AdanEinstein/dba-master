@@ -5,12 +5,12 @@ configuração vem **exclusivamente** do `connections.json`. Segredos podem (e d
 fora do arquivo, via referências `${VAR}` — ver [Segredos via env var](#segredos-via-env-var-recomendado).
 
 > **A IA não acessa as credenciais.** Nenhuma tool MCP retorna `user`/`password`/`connectString`
-> — `list_connections` devolve só os nomes. Com `${VAR}`, o segredo nem fica em texto plano no
+> — `list_connections` devolve só nomes e engine. Com `${VAR}`, o segredo nem fica em texto plano no
 > `connections.json` (o único arquivo que o agente leria).
 
 ## Via npm (`npx`)
 
-Não precisa clonar nem buildar. As credenciais ficam no `connections.json`, gravado pelos
+Requer Node 22 ou superior. Não precisa clonar nem buildar. As credenciais ficam no `connections.json`, gravado pelos
 prompts interativos de `configure` (ou `install`). O registro do server MCP no cliente não
 tem bloco `env`:
 
@@ -39,6 +39,7 @@ histórico do shell — prefira a TUI para segredos sensíveis. Lista completa: 
 
 ```bash
 npm install
+mkdir -p .dba-master
 cp connections.example.json ./.dba-master/connections.json   # edite com suas credenciais
 npm run build                                                 # compila para dist/
 ```
@@ -77,9 +78,9 @@ conexão` (ver `connections.example.json` na raiz):
 
 | Campo | Obrigatório | Descrição |
 |---|---|---|
-| `user` / `password` | sim* | Credenciais. *No Postgres podem vir embutidos na `connectString` (URL) |
+| `user` / `password` | sim* | Credenciais. *Só Oracle; no Postgres, MySQL/MariaDB e SQL Server vão embutidos na `connectString` (URL) |
 | `connectString` | sim | Oracle: `host:1521/service_name`. Postgres: `postgresql://user:senha@host:5432/db`. MySQL/MariaDB: `mysql://user:senha@host:3306/db`. SQL Server: `sqlserver://user:senha@host:1433/db?trustServerCertificate=true` |
-| `engine` | não | Engine de banco: `oracle` (default), `postgres`, `mysql` ou `sqlserver` (alias `mssql`) |
+| `engine` | sim | Engine de banco: `oracle`, `postgres`, `mysql` ou `sqlserver` (alias `mssql`) |
 | `thick` | não | **Só Oracle.** `false` (default) usa modo thin; `true` exige Instant Client |
 | `clientLibDir` | não | **Só Oracle.** Libs do client (só thick, caminho não-padrão) |
 | `poolMax` | não | Tamanho máximo do pool (default `8`) |
@@ -94,7 +95,7 @@ Qualquer campo string (`user`, `password`, `connectString`, `clientLibDir`) acei
 referência `${NOME_DA_VAR}`, resolvida a partir do ambiente do processo no boot do
 server (funciona em qualquer SO — é `process.env`, não shell). Assim o segredo **não
 fica em texto plano no `connections.json`** — que agentes de IA conseguem ler. O
-`configure` grava essas referências por padrão. Ele pode ainda **persistir as env vars
+`configure` grava essas referências por padrão na TUI; no modo por flags, só com `--env-ref`. Ele pode ainda **persistir as env vars
 no seu ambiente** (com sua permissão) ou só imprimir os comandos para você colar:
 `export VAR='...'` no `~/.zshrc`/`~/.bashrc` (Linux/macOS) ou `setx VAR "..."` no
 registro do usuário (Windows).
@@ -105,7 +106,7 @@ registro do usuário (Windows).
 ```
 
 **Ciclo de vida** (quando você deixa o `configure` persistir): criar grava as vars;
-**editar** atualiza; **excluir** a conexão remove as vars dela; `uninstall` remove as
+**editar** atualiza; **excluir** a conexão remove as vars dela; `uninstall --purge` remove as
 de todas as conexões. No POSIX, cada linha no rc leva a tag `# dba-master:<conexão>`.
 
 Cliente MCP aberto pelo menu/dock (Claude Desktop, Cursor) nem sempre herda essas
@@ -177,7 +178,7 @@ Ver [agentes.md](agentes.md) para instalação automatizada nos agentes suportad
 
 ```bash
 # Claude Code (CLI)
-claude mcp add dba-master -- node /caminho/para/dba-master/dist/index.js
+claude mcp add dba-master -- node /caminho/para/dba-master/dist/src/index.js
 
 # modo dev sem build
 claude mcp add dba-master -- npx tsx /caminho/para/dba-master/src/index.ts
@@ -190,7 +191,7 @@ Claude Desktop, em `claude_desktop_config.json` (macOS: `~/Library/Application S
   "mcpServers": {
     "dba-master": {
       "command": "node",
-      "args": ["/caminho/para/dba-master/dist/index.js"]
+      "args": ["/caminho/para/dba-master/dist/src/index.js"]
     }
   }
 }
@@ -224,5 +225,5 @@ Com um banco Oracle ou PostgreSQL acessível, valide as tools via
 [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
 
 ```bash
-npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector node dist/src/index.js
 ```

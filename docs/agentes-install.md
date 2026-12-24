@@ -2,9 +2,10 @@
 
 Instala o **dba-master** num agente de IA, em duas vias independentes (combináveis):
 
-1. **Servidor MCP** — expõe a introspecção de banco de dados como _tools_ MCP (as 9 tools).
-2. **Skill/comando `dba-investigate`** — um workflow que ensina o agente a usar as tools
-   para investigar o schema e propor soluções.
+1. **Servidor MCP** — expõe a introspecção de banco de dados como _tools_ MCP (as 21 tools).
+2. **8 skills/comandos** — workflows que ensinam o agente a usar as tools:
+   `dba-investigate`, `dba-legacy-map`, `dba-mysql-monitor`, `dba-ora-monitor`,
+   `dba-pg-monitor`, `dba-reprocessor`, `dba-script-gen` e `dba-wiring`.
 
 Ambas as vias são **subcomandos da própria bin** (via `npx`, sem clonar o repo), cobrindo
 5 agentes: `claude` · `copilot` · `opencode` · `antigravity` · `cursor`. Qualquer outro cliente MCP
@@ -30,7 +31,7 @@ Dependendo do escopo escolhido, os arquivos de configuração (ex: `mcpServers`)
 | Agente          | Arquivo MCP (Global / Local)             | Arquivo de Skill/Command (Global / Local)      |
 | --------------- | ---------------------------------------- | ---------------------------------------------- |
 | Claude Desktop  | macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json`, Linux `~/.config/Claude/claude_desktop_config.json` (só global) | N/A |
-| Claude Code     | `~/.claude.json` / `./.claude.json`      | `~/.claude/commands/...`                       |
+| Claude Code     | `~/.claude.json` / `./.mcp.json`      | `~/.claude/commands/...`                       |
 | Copilot CLI     | `~/.copilot/mcp-config.json` / `./.copilot/mcp-config.json` | `~/.copilot/skills/dba-investigate/SKILL.md` / `./.copilot/...` |
 | Opencode        | `~/.config/opencode/opencode.json` / `./.opencode/opencode.json` | `~/.config/opencode/command/...` / `./.opencode/command/...` |
 | Antigravity     | `~/.gemini/config/mcp_config.json` / `./.agents/mcp_config.json` | `~/.gemini/skills/dba-investigate/SKILL.md` / `./.agents/skills/dba-investigate/SKILL.md` |
