@@ -36,11 +36,15 @@ export function register(server: McpServer, provider: ProviderManager, cfg: Conf
         }
 
         const s = await db.describeTable(table, schema);
+        // FKs de entrada não vêm do describeTable (usamos só .incoming); sem elas o
+        // arquivo regravado perderia o "referenciada por" escrito pelo generate.
+        const { incoming } = await db.getRelationships(s.tableName, s.owner);
         const cacheFile = await writeTableCache(
-          cfg.cacheDir, resolvedName, s.owner, s.tableName, s.columns, db.typeToTs.bind(provider),
+          cfg.cacheDir, resolvedName, s.owner, s.tableName, s.columns, db.typeToTs.bind(db),
           { kind: "table", lastDdlTime: s.lastDdlTime, comment: s.comment, primaryKey: s.primaryKey,
-            foreignKeys: s.foreignKeys, checkConstraints: s.checkConstraints, indexes: s.indexes,
+            foreignKeys: s.foreignKeys, incoming, checkConstraints: s.checkConstraints, indexes: s.indexes,
             freshToken: fresh?.token },
+          force,
         );
         // Só o ponteiro: o .ts em cache já tem colunas, PK, FKs, índices e checks.
         return jsonResult({

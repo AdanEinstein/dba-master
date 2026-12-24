@@ -1,6 +1,13 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { generateInterface, type ColumnInfo, type InterfaceMeta, type TypeMapper } from "../domain/types.js";
+import {
+  generateInterface,
+  type ColumnInfo,
+  type ImpliedRelationship,
+  type InterfaceMeta,
+  type TypeMapper,
+} from "../domain/types.js";
 
 // Infraestrutura DB-agnóstica: persiste o cache de interfaces .ts no filesystem.
 
@@ -14,6 +21,17 @@ export function readCachedHash(content: string): string | undefined {
 export function readCachedFreshToken(content: string): string | undefined {
   const m = content.match(/^\/\/ fresh: (.+)$/m);
   return m ? m[1].trim() : undefined;
+}
+
+/** FKs implícitas gravadas no header (`// implied:`) pelo generate. Ausente/ilegível → undefined. */
+export function readCachedImplied(content: string): ImpliedRelationship[] | undefined {
+  const m = content.match(/^\/\/ implied: (.+)$/m);
+  if (!m) return undefined;
+  try {
+    return JSON.parse(m[1]);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Caminho do .ts de um objeto: cacheDir/<connectionName>/<OWNER>/<OBJ>.ts. */
@@ -52,7 +70,9 @@ export async function readFreshCache(
 
 /**
  * Grava a interface .ts da tabela/view em cacheDir/<connectionName>/<OWNER>/<OBJ>.ts.
- * Se o hash do header bater com o atual, pula a regeneração (a menos de `force`).
+ * Só pula a escrita se hash do corpo E token de frescor forem os do arquivo atual (a menos
+ * de `force`). O que `meta` não informa (`undefined`) é herdado do arquivo existente:
+ * FKs implícitas e token. `impliedForeignKeys: []` apaga as implícitas.
  * O mapeamento de tipos vem do provider (DB-específico); `meta` traz kind/relacionamentos.
  *
  * ponytail: o cache é invalidado pelo hash do conteúdo. Criar uma FK em
@@ -72,19 +92,35 @@ export async function writeTableCache(
   const dir = join(cacheDir, connectionName, owner);
   const file = tableCachePath(cacheDir, connectionName, owner, table);
 
-  const content = generateInterface(owner, table, columns, typeToTs, meta);
+  let existing: string | undefined;
+  try {
+    existing = await readFile(file, "utf8");
+  } catch {
+    // arquivo não existe ainda — segue gerando
+  }
 
-  if (!force) {
-    try {
-      const existing = await readFile(file, "utf8");
-      if (readCachedHash(existing) === readCachedHash(content)) return file; // inalterada
-    } catch {
-      // arquivo não existe ainda — segue gerando
-    }
+  const effective: InterfaceMeta = { ...meta };
+  if (existing !== undefined) {
+    if (effective.impliedForeignKeys === undefined) effective.impliedForeignKeys = readCachedImplied(existing);
+    if (effective.freshToken === undefined) effective.freshToken = readCachedFreshToken(existing);
+  }
+
+  const content = generateInterface(owner, table, columns, typeToTs, effective);
+
+  if (
+    !force &&
+    existing !== undefined &&
+    readCachedHash(existing) === readCachedHash(content) &&
+    readCachedFreshToken(existing) === readCachedFreshToken(content)
+  ) {
+    return file; // inalterada
   }
 
   await mkdir(dir, { recursive: true });
-  await writeFile(file, content, "utf8");
+  // Escrita atômica; o UUID evita colisão entre duas chamadas paralelas do mesmo processo.
+  const tmp = `${file}.${process.pid}.${randomUUID()}.tmp`;
+  await writeFile(tmp, content, "utf8");
+  await rename(tmp, file);
 
   const connectionDir = join(cacheDir, connectionName);
   const tsConfigPath = join(connectionDir, "tsconfig.json");

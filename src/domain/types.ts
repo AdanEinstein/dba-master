@@ -293,7 +293,12 @@ export function generateInterface(
   const hash = createHash("sha256").update(body).digest("hex");
   // `// fresh:` só entra quando o provider forneceu token — cache antigo sem ela cai como miss.
   const freshLine = meta.freshToken ? `\n// fresh: ${meta.freshToken}` : "";
-  const header = `// ${schema}.${table}\n// kind: ${meta.kind}\n// hash: ${hash}${freshLine}\n// gerado por dba-master — não editar à mão`;
+  // `// implied:` carrega as FKs inferidas p/ quem regravar sem conhecê-las. Os separadores
+  // U+2028/U+2029 saem porque encerrariam o comentário `//`.
+  const impliedLine = meta.impliedForeignKeys?.length
+    ? `\n// implied: ${JSON.stringify(meta.impliedForeignKeys).replace(/[\u2028\u2029]/g, " ")}`
+    : "";
+  const header = `// ${schema}.${table}\n// kind: ${meta.kind}\n// hash: ${hash}${impliedLine}${freshLine}\n// gerado por dba-master — não editar à mão`;
   return `${header}\n${body}`;
 }
 
