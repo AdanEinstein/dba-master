@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tabular, assertWritable, readSourceFile } from "./shared.js";
+import { tabular, assertWritable, readSourceFile, errorResult } from "./shared.js";
 import type { Config } from "../config.js";
 
 test("tabular: lista vazia", () => {
@@ -37,6 +37,31 @@ test("tabular: colunas são a união das chaves, na mesma ordem em toda linha", 
 test("tabular: só considera as chaves das linhas exibidas", () => {
   const r = tabular([{ a: 1 }, { z: 9 }], 1);
   assert.deepEqual(r.cols, ["a"]);
+});
+
+test("errorResult: AggregateError junta as mensagens de .errors", () => {
+  const r = errorResult(new AggregateError([new Error("a"), new Error("b")]));
+  assert.equal(JSON.parse(r.content[0].text).error, "a; b");
+  assert.equal(r.isError, true);
+});
+
+test("tabular: célula binária é resumida pelo tamanho", () => {
+  assert.deepEqual(tabular([{ a: Buffer.alloc(1024) }]).rows, [["<binário 1024 bytes>"]]);
+});
+
+test("tabular: texto acima de 20.000 caracteres é cortado", () => {
+  const v = tabular([{ a: "x".repeat(25_000) }]).rows[0][0] as string;
+  assert.ok(v.startsWith("x".repeat(20_000)));
+  assert.equal(v.slice(20_000), "…[+5000 chars]");
+});
+
+test("tabular: undefined vira null", () => {
+  assert.deepEqual(tabular([{ a: undefined }]).rows, [[null]]);
+});
+
+test("tabular: número, boolean e Date passam intactos", () => {
+  const d = new Date(0);
+  assert.deepEqual(tabular([{ n: 1, b: false, d }]).rows, [[1, false, d]]);
 });
 
 test("assertWritable: só readOnly === false libera escrita", () => {

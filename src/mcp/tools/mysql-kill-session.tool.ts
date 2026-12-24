@@ -17,8 +17,8 @@ export function register(server: McpServer, provider: ProviderManager, cfg: Conf
         connectionId: z.number().int().describe("ID da conexão (coluna id de mysql_monitor active_queries)."),
         mode: z
           .enum(["query", "connection"])
-          .default("connection")
-          .describe("query: cancela só a query. connection: derruba a sessão inteira."),
+          .default("query")
+          .describe("query (default): cancela só a query. connection: derruba a sessão inteira (ROLLBACK)."),
       }),
     },
     async ({ connectionName, connectionId, mode }) => {

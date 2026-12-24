@@ -12,7 +12,7 @@ export function register(server: McpServer, provider: ProviderManager, cfg: Conf
     {
       title: "Executar SQL",
       description:
-        "Executa SQL. Por padrão só permite SELECT/WITH; escrita exige readOnly:false na conexão.",
+        "Executa SQL. Por padrão só permite SELECT/WITH/EXPLAIN; escrita exige readOnly:false na conexão. Sem ';' final no Oracle.",
       inputSchema: z.object({
       connectionName: connectionArg,
       sql: z.string().describe("Statement SQL a executar."),

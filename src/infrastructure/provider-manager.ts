@@ -42,14 +42,14 @@ export class ProviderManager {
     if (this.providers.size === 0) {
       throw new Error("Nenhuma conexão configurada. Rode `npx -y dba-master configure` para criar o connections.json.");
     }
+    const names = Array.from(this.providers.keys()).join(", ");
     if (!name) {
       if (this.providers.size === 1) {
         return Array.from(this.providers.keys())[0];
       }
-      throw new Error("Múltiplas conexões disponíveis. Você deve especificar qual utilizar (connectionName).");
+      throw new Error(`Múltiplas conexões disponíveis: ${names}. Passe connectionName.`);
     }
     if (!this.providers.has(name)) {
-      const names = Array.from(this.providers.keys()).join(", ");
       throw new Error(`Conexão '${name}' não encontrada. Disponíveis: ${names}`);
     }
     return name;

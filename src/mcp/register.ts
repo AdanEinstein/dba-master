@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { ProviderManager } from "../infrastructure/provider-manager.js";
 import type { Config } from "../config.js";
+import { errorResult } from "./shared.js";
 
 import * as listConnections from "./tools/list-connections.tool.js";
 import * as listTables from "./tools/list-tables.tool.js";
@@ -42,10 +43,13 @@ export function toolAnnotations(name: string) {
 }
 
 export function registerTools(realServer: McpServer, provider: ProviderManager, cfg: Config): void {
-  // Mesmo server, com registerTool injetando as anotações.
+  // Mesmo server, com registerTool injetando as anotações e o envelope de erro
+  // (o getProvider das tools roda antes do try delas).
   const server: McpServer = Object.create(realServer);
   server.registerTool = ((name: string, config: any, cb: any) =>
-    realServer.registerTool(name, { ...config, annotations: toolAnnotations(name) }, cb)) as McpServer["registerTool"];
+    realServer.registerTool(name, { ...config, annotations: toolAnnotations(name) },
+      async (...args: unknown[]) => { try { return await cb(...args); } catch (e) { return errorResult(e); } },
+    )) as McpServer["registerTool"];
   listConnections.register(server, provider, cfg);
   listTables.register(server, provider);
   searchTables.register(server, provider);
