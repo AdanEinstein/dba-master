@@ -81,3 +81,85 @@ test("maskSecret esconde a senha embutida na URL", async () => {
   assert.equal(maskSecret("localhost:1521/ORCL"), "localhost:1521/ORCL");
   assert.equal(maskSecret("${DBA_X_CS}"), "${DBA_X_CS}");
 });
+
+// Roda fn num tmpdir que serve de cwd e HOME; restaura tudo no fim.
+async function inTmpHome(fn: (dir: string) => Promise<void>): Promise<void> {
+  const dir = mkdtempSync(join(tmpdir(), "dba-safe-"));
+  const prev = { cwd: process.cwd(), HOME: process.env.HOME, SHELL: process.env.SHELL };
+  process.chdir(dir);
+  process.env.HOME = dir;
+  process.env.SHELL = "/bin/bash";
+  try {
+    await fn(dir);
+  } finally {
+    process.chdir(prev.cwd);
+    process.env.HOME = prev.HOME;
+    process.env.SHELL = prev.SHELL;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("agente com config inválida não é sobrescrito", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const file = join(dir, ".mcp.json");
+  const original = '{ "mcpServers": { "outro": {} }, } // comentário';
+  fs.writeFileSync(file, original);
+  await assert.rejects(runInstaller(["--agents", "claude"]), /Nenhum agente/);
+  assert.equal(fs.readFileSync(file, "utf8"), original);
+  assert.equal(fs.existsSync(`${file}.bak`), false);
+}));
+
+test("install faz backup da config e preserva as permissões", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const file = join(dir, ".mcp.json");
+  const original = '{ "mcpServers": { "outro": {} } }';
+  fs.writeFileSync(file, original);
+  fs.chmodSync(file, 0o600);
+  await runInstaller(["--agents", "claude"]);
+  assert.equal(fs.readFileSync(`${file}.bak`, "utf8"), original);
+  const { mcpServers } = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.ok(mcpServers.outro && mcpServers["dba-master"]);
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  assert.equal(fs.statSync(`${file}.bak`).mode & 0o777, 0o600);
+}));
+
+test("configure cria connections.json e .dba-master só para o dono", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  await runConfigure(["--name", "t", "--engine", "postgres", "--connect-string", "postgresql://u:p@h/db", "--env-ref"]);
+  assert.equal(fs.statSync(join(dir, ".dba-master", "connections.json")).mode & 0o777, 0o600);
+  assert.equal(fs.statSync(join(dir, ".dba-master")).mode & 0o777, 0o700);
+}));
+
+test("configure sem --password preserva a senha salva", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const flags = ["--name", "o", "--engine", "oracle", "--connect-string", "h:1521/ORCL", "--user", "u"];
+  await runConfigure([...flags, "--password", "p"]);
+  await runConfigure(flags);
+  const conns = JSON.parse(fs.readFileSync(join(dir, ".dba-master", "connections.json"), "utf8"));
+  assert.equal(conns.o.password, "p");
+}));
+
+test("configure rejeita nome de conexão inválido", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  await assert.rejects(
+    runConfigure(["--name", "../x", "--engine", "postgres", "--connect-string", "postgresql://u:p@h/db"]),
+    /letras, números/,
+  );
+  assert.equal(fs.existsSync(join(dir, ".dba-master")), false);
+}));
+
+test("uninstall funciona com connections.json inválido e não toca no arquivo", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const file = join(dir, ".dba-master", "connections.json");
+  const original = "{ inválido";
+  fs.mkdirSync(join(dir, ".dba-master"));
+  fs.writeFileSync(file, original);
+  await runUninstaller(["--agents", "claude"]);
+  assert.equal(fs.readFileSync(file, "utf8"), original);
+}));
+
+test("install mantém o symlink da config e grava no alvo", { skip: process.platform === "win32" }, () => inTmpHome(async (dir) => {
+  const real = join(dir, "dotfiles", "mcp.json");
+  const link = join(dir, ".mcp.json");
+  fs.mkdirSync(join(dir, "dotfiles"));
+  fs.writeFileSync(real, '{ "mcpServers": { "outro": {} } }');
+  fs.symlinkSync(real, link);
+  await runInstaller(["--agents", "claude"]);
+  assert.ok(fs.lstatSync(link).isSymbolicLink());
+  const { mcpServers } = JSON.parse(fs.readFileSync(real, "utf8"));
+  assert.ok(mcpServers.outro && mcpServers["dba-master"]);
+}));

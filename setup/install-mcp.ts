@@ -3,7 +3,7 @@
 // comando `npx -y dba-master` (não um path local). Credenciais e settings NÃO vão na config
 // do agente — vivem no connections.json (rode `npx -y dba-master configure`).
 // ponytail: JSON nativo (sem python/jq); só configs globais (~), sem arquivos por-projeto.
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, statSync, chmodSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -11,19 +11,34 @@ const KEY = "dba-master";
 const COMMAND = "npx";
 const ARGS = ["-y", "dba-master@latest"];
 
+// Grava mantendo o modo do original: ~/.claude.json 0600 não pode virar 0644 (nem o backup).
+function writeKeepingMode(file: string, text: string, mode?: number): void {
+  writeFileSync(file, text, { mode });
+  if (mode !== undefined) chmodSync(file, mode);
+}
+
 // Lê/mescla/grava JSON preservando o resto do arquivo. mutate recebe o objeto raiz.
 function updateJson(file: string, mutate: (data: Record<string, unknown>) => void): void {
   mkdirSync(dirname(file), { recursive: true });
   let data: Record<string, unknown> = {};
+  let mode: number | undefined;
   if (existsSync(file)) {
+    // Config que é symlink (dotfiles): grava no alvo, senão o rename troca o link por um arquivo comum.
+    file = realpathSync(file);
+    const raw = readFileSync(file, "utf8");
     try {
-      data = JSON.parse(readFileSync(file, "utf8"));
+      data = JSON.parse(raw);
     } catch {
-      console.log(`Aviso: não consegui ler ${file}; recriando.`);
+      // Arquivo do usuário que não é JSON estrito (comentário, vírgula sobrando): não tocar.
+      throw new Error(`${file} não é JSON válido — não alterei. Corrija o arquivo ou adicione o servidor 'dba-master' à mão.`);
     }
+    mode = statSync(file).mode & 0o777;
+    writeKeepingMode(`${file}.bak`, raw, mode);
   }
   mutate(data);
-  writeFileSync(file, JSON.stringify(data, null, 2));
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeKeepingMode(tmp, JSON.stringify(data, null, 2), mode);
+  renameSync(tmp, file);
 }
 
 const bag = (data: Record<string, unknown>, key: string) =>
