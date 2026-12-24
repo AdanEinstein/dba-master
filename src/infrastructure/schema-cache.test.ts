@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, relative } from "node:path";
 import { generateInterface, type ColumnInfo, type InterfaceMeta } from "../domain/types.js";
 import {
   readCachedFreshToken,
@@ -127,4 +127,37 @@ test("objeto inalterado não é regravado", async () => {
   await new Promise((resolve) => setTimeout(resolve, 20));
   await grava(dir, meta);
   assert.equal((await stat(file)).mtimeMs, antes);
+});
+
+const dentro = (dir: string, p: string) => {
+  const rel = relative(dir, p);
+  assert.ok(!rel.startsWith("..") && !isAbsolute(rel), `fora do cache: ${p}`);
+  assert.ok(p.endsWith(".ts"));
+};
+
+test("nome com separador de caminho fica dentro do cache", async () => {
+  const dir = await novoDir();
+  dentro(dir, tableCachePath(dir, "conn", "HR", "a/b"));
+  dentro(dir, tableCachePath(dir, "conn", "HR", "../../../fora"));
+});
+
+test("segmentos .. não sobem de diretório", async () => {
+  const dir = await novoDir();
+  for (const p of [tableCachePath(dir, "conn", "..", "x"), tableCachePath(dir, "../fora", "HR", "x")]) {
+    dentro(dir, p);
+    assert.equal(relative(dir, p).split(/[\\/]/).length, 3);
+  }
+});
+
+test("tabela a/b é gravada no caminho devolvido", async () => {
+  const dir = await novoDir();
+  const file = await writeTableCache(dir, "conn", "HR", "a/b", cols, idType, { kind: "table" });
+  assert.equal(file, tableCachePath(dir, "conn", "HR", "a/b"));
+  assert.ok((await stat(file)).isFile());
+  assert.ok((await stat(join(dir, "conn", "tsconfig.json"))).isFile());
+});
+
+test("nomes comuns mantêm o mesmo caminho", async () => {
+  const dir = await novoDir();
+  assert.equal(tableCachePath(dir, "conn", "HR", "EMP"), join(dir, "conn", "HR", "EMP.ts"));
 });

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, isAbsolute, join, relative } from "node:path";
 import {
   generateInterface,
   type ColumnInfo,
@@ -34,9 +34,20 @@ export function readCachedImplied(content: string): ImpliedRelationship[] | unde
   }
 }
 
-/** Caminho do .ts de um objeto: cacheDir/<connectionName>/<OWNER>/<OBJ>.ts. */
+// Identificador do banco vira segmento de caminho: só [\w$#.-] passa cru; o resto vira %XX.
+// "." e tudo que começa com ".." têm os pontos codificados: não sobe de diretório e o
+// caminho relativo nunca começa com "..".
+function seg(s: string): string {
+  const enc = s.replace(/[^\w$#.-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+  return /^\.(\.|$)/.test(enc) ? enc.replace(/\./g, "%2E") : enc;
+}
+
+/** Caminho do .ts de um objeto: cacheDir/<connectionName>/<OWNER>/<OBJ>.ts (segmentos codificados). */
 export function tableCachePath(cacheDir: string, connectionName: string, owner: string, table: string): string {
-  return join(cacheDir, connectionName, owner, `${table}.ts`);
+  const file = join(cacheDir, seg(connectionName), seg(owner), `${seg(table)}.ts`);
+  const rel = relative(cacheDir, file);
+  if (rel.startsWith("..") || isAbsolute(rel)) throw new Error(`Caminho de cache fora de ${cacheDir}: ${owner}.${table}`);
+  return file;
 }
 
 // Conta as linhas de coluna da interface (`  KEY: tipo;`), ignorando JSDoc e `}`.
@@ -89,8 +100,8 @@ export async function writeTableCache(
   meta: InterfaceMeta,
   force = false,
 ): Promise<string> {
-  const dir = join(cacheDir, connectionName, owner);
   const file = tableCachePath(cacheDir, connectionName, owner, table);
+  const dir = dirname(file);
 
   let existing: string | undefined;
   try {
@@ -116,7 +127,7 @@ export async function writeTableCache(
   await writeFile(tmp, content, "utf8");
   await rename(tmp, file);
 
-  const connectionDir = join(cacheDir, connectionName);
+  const connectionDir = dirname(dir);
   const tsConfigPath = join(connectionDir, "tsconfig.json");
   try {
     await writeFile(

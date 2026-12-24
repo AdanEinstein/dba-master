@@ -73,4 +73,63 @@ assert.equal(isWriteStatement("DROP TABLE t"), true);
 assert.equal(isWriteStatement("MERGE INTO t ..."), true);
 assert.equal(isWriteStatement("BEGIN foo(); END;"), true);
 
+// Índices não-únicos aparecem junto dos únicos
+const gera = (schema: string, table: string, meta: Partial<Parameters<typeof generateInterface>[4]> = {}) =>
+  generateInterface(schema, table, cols, oracle.typeToTs.bind(oracle), { kind: "table", ...meta });
+const idxIface = gera("HR", "EMP", {
+  indexes: [
+    { indexName: "IX_NOME", unique: false, columns: ["NOME"] },
+    { indexName: "UK_ID", unique: true, columns: ["ID"] },
+  ],
+});
+assert.match(idxIface, /INDEX: IX_NOME \(NOME\)/);
+assert.match(idxIface, /UNIQUE: UK_ID \(ID\)/);
+
+// Nome da interface é sempre um identificador TypeScript válido
+assert.match(gera("HR", "order-items"), /export interface OrderItems \{/);
+assert.match(gera("HR", "2024_sales"), /export interface _2024Sales \{/);
+assert.match(gera("HR", "---"), /export interface Unnamed \{/);
+
+// Nome com quebra de linha não vaza para fora do comentário de cabeçalho
+for (const [schema, table] of [["HR\nINJETADO", "EMP"], ["HR", "EMP\nINJETADO"], ["HR", "EMP\u2028INJETADO"]]) {
+  const hostil = gera(schema, table);
+  assert.match(hostil.split("\n")[0], /^\/\/ .*INJETADO/);
+  assert.doesNotMatch(hostil, /(^|[\r\n\u2028\u2029])INJETADO/);
+}
+
+// Nome de índice com */ não fecha o bloco JSDoc antes da hora
+const fecha = gera("HR", "EMP", { indexes: [{ indexName: "IX */ alert(1)", unique: false, columns: ["NOME"] }] });
+const antes = fecha.slice(0, fecha.indexOf("export interface"));
+assert.equal(antes.split("*/").length - 1, 1);
+assert.equal(antes.split("\n */\n").length - 1, 1);
+
+// Todo o resto que vem do banco também passa pelo escape
+const mal = "x */\ny";
+const tudo = generateInterface(
+  "HR",
+  "EMP",
+  [{ name: "ID", dataType: mal, nullable: false }],
+  () => "number",
+  {
+    kind: "table",
+    primaryKey: [mal],
+    indexes: [{ indexName: "IX", unique: false, columns: [mal] }],
+    checkConstraints: [{ name: mal, condition: mal }],
+    foreignKeys: [{ constraintName: "FK", columns: ["ID"], referencedOwner: mal, referencedTable: mal, referencedColumns: [mal] }],
+    incoming: [{ constraintName: "FK2", columns: [mal], referencedOwner: mal, referencedTable: mal, referencedColumns: [mal] }],
+    impliedForeignKeys: [{ from: "HR.EMP.ID", to: mal, confidence: "high", evidence: mal }],
+  },
+);
+// ignora a linha `// implied:` (JSON em comentário de linha, onde */ é inofensivo)
+const semImplied = tudo.replace(/^\/\/ implied: .*\n/m, "");
+// só dois fechamentos: o do bloco do objeto e o da coluna
+assert.equal(semImplied.split("*/").length - 1, 2);
+assert.doesNotMatch(semImplied, /^y/m);
+
+// Índice funcional no MySQL devolve COLUMN_NAME nulo: não pode derrubar a geração
+const funcional = gera("HR", "EMP", {
+  indexes: [{ indexName: "IX_FN", unique: false, columns: [null as unknown as string, "NOME"] }],
+});
+assert.match(funcional, /INDEX: IX_FN \(\(expressão\), NOME\)/);
+
 console.log("ok — domain/types.test.ts passou");
