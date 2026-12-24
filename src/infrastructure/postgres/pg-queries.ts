@@ -383,8 +383,8 @@ export class PgQueries {
     );
   }
 
-  runSql(sql: string): Promise<Record<string, unknown>[]> {
-    return this.conn.query<Record<string, unknown>>(sql, []);
+  runSql(sql: string, maxRows: number) {
+    return this.conn.run(sql, maxRows);
   }
 }
 

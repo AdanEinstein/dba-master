@@ -169,8 +169,8 @@ export class SqlServerProvider implements DatabaseProvider {
   async runSql(sql: string, maxRows = 200): Promise<RunSqlResult> {
     // ponytail: o recorte é no cliente (T-SQL não aceita um LIMIT genérico por fora do SQL
     // do usuário). Teto conhecido — para tabelas enormes, use TOP no próprio SQL.
-    const rows = (await this.q.runSql(sql)).slice(0, maxRows);
-    return { rows, rowCount: rows.length };
+    const r = await this.q.runSql(sql, maxRows);
+    return r.rows ? { rows: r.rows, rowCount: r.rows.length } : { rowCount: r.affected ?? 0 };
   }
 
   close(): Promise<void> {

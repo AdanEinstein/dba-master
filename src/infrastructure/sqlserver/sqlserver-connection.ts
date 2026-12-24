@@ -71,6 +71,15 @@ export class SqlServerConnection {
     return (r.recordset ?? []) as T[];
   }
 
+  /** SQL do usuário (run_sql): rows só quando há result set; senão, soma das linhas afetadas. */
+  async run(query: string, maxRows: number): Promise<{ rows?: Record<string, unknown>[]; affected?: number }> {
+    const pool = await this.getPool();
+    const r = await pool.request().query(query);
+    return r.recordset
+      ? { rows: r.recordset.slice(0, maxRows) }
+      : { affected: r.rowsAffected.reduce((a, b) => a + b, 0) };
+  }
+
   async close(): Promise<void> {
     if (this.pool) {
       await this.pool.close();
