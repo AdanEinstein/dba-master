@@ -30,7 +30,8 @@ comece estreito para não afogar o contexto.
    trazem assinaturas de parâmetros; `list_schedulers_jobs`, os jobs agendados. Se a
    tool responder `{ "supported": false }`, o banco atual não tem aquele recurso.
 6. **Diagnostique com dados reais.** `run_sql` (somente leitura por padrão) para
-   `SELECT`/`WITH` — contagens, distribuição, `EXPLAIN PLAN`, checagem de nulos.
+   `SELECT`/`WITH` — contagens, distribuição, `EXPLAIN` (Postgres/MySQL), checagem de nulos.
+   No Oracle e no SQL Server o plano não sai pelo `run_sql` — valide por contagem/amostra.
    Escrita (INSERT/UPDATE/DDL) só em conexão com `readOnly: false` (veja `writable` em `list_connections`).
 
 ## Como responder

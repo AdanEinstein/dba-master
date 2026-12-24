@@ -17,7 +17,8 @@ Windows `%APPDATA%\Claude\claude_desktop_config.json`, Linux `~/.config/Claude/c
 (`~/.claude.json`), Copilot CLI (`~/.copilot/mcp-config.json`), Opencode
 (`~/.config/opencode/opencode.json`), Antigravity (`~/.gemini/config/mcp_config.json`), Cursor
 (`~/.cursor/mcp.json`).
-As skills `dba-investigate`, `dba-wiring`, `dba-legacy-map`, `dba-reprocessor`, `dba-script-gen`, `dba-pg-monitor` e `dba-ora-monitor` também serão posicionadas nos diretórios de configuração apropriados para o agente escolhido:
+Se um desses arquivos já existir e não for JSON válido, o `install` não o altera e avisa.
+As skills `dba-investigate`, `dba-wiring`, `dba-legacy-map`, `dba-reprocessor`, `dba-script-gen`, `dba-pg-monitor`, `dba-ora-monitor` e `dba-mysql-monitor` também serão posicionadas nos diretórios de configuração apropriados para o agente escolhido:
 
 - `dba-investigate` — investiga o schema (do estreito ao amplo) e propõe queries/modelagem/diagnóstico.
 - `dba-legacy-map` — engenharia reversa de banco legado: reconstrói FKs implícitas (`infer_relationships`), cataloga PL/SQL e jobs, entrega um mapa do schema.
@@ -26,6 +27,7 @@ As skills `dba-investigate`, `dba-wiring`, `dba-legacy-map`, `dba-reprocessor`, 
 - `dba-script-gen` — Gera SQL de reprocessamento (idempotente, transacional) no dialeto da conexão atual a partir da estrutura confirmada pelas tools do dba-master.
 - `dba-pg-monitor` — Monitora e diagnostica Postgres (sessões, locks, vacuum, bloat, wraparound, replicação) via `pg_monitor`; encerra sessões com `pg_kill_session` quando autorizado.
 - `dba-ora-monitor` — Monitora e diagnostica Oracle (sessões, locks, top SQL, tablespace, cache, Data Guard) via `ora_monitor`; encerra sessões com `ora_kill_session` quando autorizado.
+- `dba-mysql-monitor` — Monitora e diagnostica MySQL (sessões, locks, threads) via `mysql_monitor`; encerra sessões via `mysql_kill_session` quando autorizado.
 
 No Claude Code, alternativamente via CLI (Apenas servidor MCP — credenciais no `connections.json`, via `npx -y dba-master@latest configure`):
 
@@ -46,7 +48,8 @@ que declara o server MCP (`npx -y dba-master@latest`) e expõe as skills de `age
 
 As conexões continuam no `connections.json` (`npx -y dba-master@latest configure`). Não combine
 com `install --agents claude`: o server ficaria registrado duas vezes — remova um deles
-(`npx -y dba-master@latest uninstall --agents claude`). Sem `version` no manifesto de propósito:
+(`npx -y dba-master@latest uninstall --agents claude` para o escopo de projeto;
+`npx -y dba-master@latest uninstall --agents claude -g` para o global, que também limpa o Claude Desktop). Sem `version` no manifesto de propósito:
 o Claude Code usa o commit como versão, então o plugin acompanha a `main` sem bump manual.
 
 ## Outros clientes MCP (manual)
@@ -54,7 +57,7 @@ o Claude Code usa o commit como versão, então o plugin acompanha a `main` sem 
 Transporte STDIO padrão, a partir do repo buildado:
 
 ```jsonc
-{ "command": "node", "args": ["<proj>/dist/index.js"] }
+{ "command": "node", "args": ["<proj>/dist/src/index.js"] }
 ```
 
 Ou sem o repo, via npm (credenciais no `connections.json`, criado com `npx -y dba-master@latest configure` — sem bloco `env`):

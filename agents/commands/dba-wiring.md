@@ -21,7 +21,8 @@ Rode antes de entregar. Se algum passo falhar, volte para as tools — não entr
    (`get_relationships`) OU uma FK implícita com evidência (`infer_relationships`,
    `confidence` e `evidence` citados)? Sem relação inventada por intuição.
 3. **A query roda no real.** `run_sql` (read-only) executou a query, ou ao menos um
-   `EXPLAIN PLAN` / contagem de amostra, contra o banco — não só "parece certo".
+   `EXPLAIN` (Postgres/MySQL) / contagem de amostra, contra o banco — não só "parece certo".
+   No Oracle e no SQL Server o plano não sai pelo `run_sql` — valide por contagem/amostra.
 4. **Zero schema inventado.** Nenhuma coluna, tabela ou constraint aparece na resposta
    sem ter saído de uma tool. Se faltou algo, o gap é nomeado, não preenchido com palpite.
 
@@ -46,4 +47,3 @@ Rode antes de entregar. Se algum passo falhar, volte para as tools — não entr
 ## Como responder
 1. Se tudo passou: entregue o SQL/modelo com os nomes reais e uma linha de proveniência por afirmação não-óbvia.
 2. Se algo falhou: diga qual passo falhou e qual tool rodar para fechar o gap. Não entregue o que não passou no gate.
-3. Feche sempre a sua resposta passando pelo gate da skill `dba-wiring`.

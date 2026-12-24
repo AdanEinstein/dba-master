@@ -57,5 +57,5 @@ typecheck + test + build, ajusta a versão para `1.2.0` e faz `npm publish`.
 ## CI
 
 Todo push em `main` e todo PR passam pelo [`ci.yml`](../.github/workflows/ci.yml):
-checkout → Node 20 → `npm install` → `typecheck` → `test` → `build`. As mesmas etapas rodam
-no release antes de publicar, então não sobe build quebrado.
+checkout → Node 22 e 24 (matriz) → `npm ci` → `typecheck` → `test` → `build`. As mesmas etapas rodam
+(em Node 22) no release antes de publicar, então não sobe build quebrado.

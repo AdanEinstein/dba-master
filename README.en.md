@@ -76,7 +76,7 @@ On Claude Code (CLI or desktop app), `dba-master` also installs as a **plugin** 
 
 On Claude Code 2.1.275 or later, in one step: `/plugin install dba-master --marketplace AdanEinstein/dba-master`.
 
-Connections still come from `connections.json`: create them with `npx -y dba-master@latest configure`. If you already registered the server with `install`, run `npx -y dba-master@latest uninstall --agents claude` first so it is not loaded twice.
+Connections still come from `connections.json`: create them with `npx -y dba-master@latest configure`. If you already registered the server with `install`, first run `npx -y dba-master@latest uninstall --agents claude` (project scope) or `npx -y dba-master@latest uninstall --agents claude -g` (global, includes Claude Desktop) so it is not loaded twice.
 
 ## 🧰 MCP tools
 
@@ -106,8 +106,8 @@ Besides the tools, `install` ships workflows (slash commands) that teach the age
 
 ## 🔒 Security
 
-- **Credentials never leave the server.** `list_connections` returns connection *names* only.
-- **Secrets out of the file.** Any `connections.json` field accepts `${VAR_NAME}`, resolved from the environment at boot — `configure` writes it this way by default:
+- **Credentials never leave the server.** `list_connections` returns connection *names* and each one's engine only.
+- **Secrets out of the file.** Any `connections.json` field accepts `${VAR_NAME}`, resolved from the environment at boot — the `configure` TUI writes it this way by default (with flags, pass `--env-ref`):
 
   ```json
   {
@@ -132,6 +132,7 @@ npx -y dba-master@latest configure    # manage connections only
 npx -y dba-master@latest generate     # compile the whole schema into .ts interfaces
 npx -y dba-master@latest uninstall    # remove from agents
 npx -y dba-master@latest help         # all flags (prompt-free mode for scripts/CI)
+npx -y dba-master@latest --version    # installed version
 ```
 
 Connections live in `./.dba-master/connections.json` (project, takes precedence) or `~/.dba-master/connections.json` (global).
