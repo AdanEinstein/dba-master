@@ -34,6 +34,19 @@ describe("loadConfig — connections.json como fonte única", () => {
     assert.strictEqual(typeof config.cacheDir, "string");
   });
 
+  test("JSON inválido não lança e loadError não cita o conteúdo do arquivo", () => {
+    sandbox();
+    const file = path.join(process.cwd(), ".dba-master", "connections.json");
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, '{"dev":{"engine":"postgres","password":SENHAFALSA}}');
+    const { connections, loadError } = loadConfig();
+    assert.deepStrictEqual(connections, {});
+    assert.ok(loadError);
+    assert.ok(loadError.includes(file));
+    assert.ok(loadError.includes("não é JSON válido"));
+    assert.ok(!loadError.includes("SENHAFALSA"));
+  });
+
   test("aplica defaults por conexão (poolMax, readOnly, schemaFilter)", () => {
     sandbox({ dev: { engine: "oracle", user: "u", connectString: "host/svc" } });
     const { connections } = loadConfig();

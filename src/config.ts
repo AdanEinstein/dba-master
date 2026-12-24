@@ -160,15 +160,15 @@ export function loadConfig(): Config {
 
   let usedPath = projectJsonPath;
   let loadError: string | undefined;
-  const invalidJson = (path: string, e: unknown) =>
-    `${path} não é JSON válido: ${e instanceof Error ? e.message : String(e)}`;
+  // Sem e.message: o parser cita um trecho do arquivo (pode ter senha) e esta string chega ao modelo.
+  const invalidJson = (path: string) => `${path} não é JSON válido`;
 
   if (existsSync(projectJsonPath)) {
     try {
       connections = JSON.parse(readFileSync(projectJsonPath, "utf8"));
     } catch (e) {
       console.warn(`Aviso: falha ao ler ${projectJsonPath}`, e);
-      loadError = invalidJson(projectJsonPath, e);
+      loadError = invalidJson(projectJsonPath);
     }
   } else if (existsSync(globalJsonPath)) {
     usedPath = globalJsonPath;
@@ -176,7 +176,7 @@ export function loadConfig(): Config {
       connections = JSON.parse(readFileSync(globalJsonPath, "utf8"));
     } catch (e) {
       console.warn(`Aviso: falha ao ler ${globalJsonPath}`, e);
-      loadError = invalidJson(globalJsonPath, e);
+      loadError = invalidJson(globalJsonPath);
     }
   }
 
