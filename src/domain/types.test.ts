@@ -96,5 +96,10 @@ assert.equal(isWriteStatement("SELECT_X"), true);
 assert.equal(isWriteStatement("SELECTX"), true);
 assert.equal(isWriteStatement(""), true);
 assert.equal(isWriteStatement("   "), true);
+// "\r" isolado: só parte dos engines encerra o comentário de linha nele
+assert.equal(isWriteStatement("-- x\rUPDATE t SET a=1\nSELECT 1"), true);
+assert.equal(isWriteStatement("-- x\rSELECT 1\nUPDATE t SET a=1"), true);
+assert.equal(isWriteStatement("-- x\r\nSELECT 1"), false);
+assert.equal(isWriteStatement("-- a\r\n-- b\r\nSELECT 1"), false);
 
 console.log("ok — domain/types.test.ts passou");

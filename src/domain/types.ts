@@ -309,6 +309,8 @@ export function isWriteStatement(sql: string): boolean {
       if (next !== undefined && !/\s/.test(next)) return true; // MySQL: "--x" não é comentário
       const nl = sql.indexOf("\n", i);
       if (nl < 0) return true; // só comentário
+      // "\r" sem "\n" encerra o comentário no PostgreSQL/SQL Server, mas não no MySQL/Oracle: escrita.
+      if (/\r(?!$)/.test(sql.slice(i, nl))) return true;
       i = nl + 1;
       continue;
     }
