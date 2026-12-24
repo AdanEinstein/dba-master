@@ -81,7 +81,13 @@ export async function withTunnel(
 
   const tunnel = createTunnel(cfg.tunnel);
   const dst = parseEndpoint(cfg.engine, cfg.connectString);
-  const local = await tunnel.open(dst);
+  let local: Endpoint;
+  try {
+    local = await tunnel.open(dst);
+  } catch (e) {
+    await tunnel.close().catch(() => {});
+    throw e;
+  }
   return {
     connectString: rewriteConnectString(cfg.engine, cfg.connectString, local),
     tunnel,

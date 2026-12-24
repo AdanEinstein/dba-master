@@ -12,36 +12,53 @@ type SshConfig = Extract<import("../../config.js").TunnelConfig, { type: "ssh" }
 // efêmero; cada conexão vira um forwardOut(dst) pelo bastion. Host key verificado
 // por known_hosts (default) ou pin de fingerprint.
 export class SshTunnel implements Tunnel {
-  private client: Client | undefined;
+  private client: Promise<Client> | undefined;
   private server: net.Server | undefined;
 
   constructor(private readonly cfg: SshConfig) {}
 
-  async open(dst: Endpoint): Promise<Endpoint> {
-    const client = new Client();
-    this.client = client;
+  // Conecta sob demanda e esquece o cliente quando ele cai: a próxima conexão do pool reconecta.
+  private connect(): Promise<Client> {
+    return (this.client ??= new Promise<Client>((res, rej) => {
+      const c = new Client();
+      c.on("ready", () => res(c))
+        .on("error", (e) => {
+          this.client = undefined;
+          rej(e);
+        })
+        .on("close", () => {
+          this.client = undefined;
+        })
+        .connect({
+          host: this.cfg.host,
+          port: this.cfg.port ?? 22,
+          username: this.cfg.user,
+          password: this.cfg.password,
+          privateKey: readKey(this.cfg.privateKey),
+          passphrase: this.cfg.passphrase,
+          agent: this.cfg.agent ? process.env.SSH_AUTH_SOCK : undefined,
+          hostVerifier: makeHostVerifier(this.cfg),
+          keepaliveInterval: 15_000,
+          keepaliveCountMax: 3,
+        });
+    }));
+  }
 
-    await new Promise<void>((res, rej) => {
-      client.on("ready", res).on("error", rej).connect({
-        host: this.cfg.host,
-        port: this.cfg.port ?? 22,
-        username: this.cfg.user,
-        password: this.cfg.password,
-        privateKey: readKey(this.cfg.privateKey),
-        passphrase: this.cfg.passphrase,
-        agent: this.cfg.agent ? process.env.SSH_AUTH_SOCK : undefined,
-        hostVerifier: makeHostVerifier(this.cfg),
-      });
-    });
+  async open(dst: Endpoint): Promise<Endpoint> {
+    await this.connect(); // falha rápido se o bastion estiver fora
 
     const server = net.createServer((sock) => {
-      client.forwardOut("127.0.0.1", 0, dst.host, dst.port, (err, stream) => {
-        if (err) {
-          sock.destroy();
-          return;
-        }
-        sock.pipe(stream).pipe(sock);
-      });
+      sock.on("error", () => {}); // sem listener, um ECONNRESET derruba o processo
+      this.connect()
+        .then((client) =>
+          client.forwardOut("127.0.0.1", 0, dst.host, dst.port, (err, stream) => {
+            if (err) return void sock.destroy();
+            stream.on("error", () => sock.destroy());
+            sock.on("close", () => stream.destroy());
+            sock.pipe(stream).pipe(sock);
+          }),
+        )
+        .catch(() => sock.destroy()); // cobre o throw síncrono "Not connected"
     });
     this.server = server;
 
@@ -56,7 +73,7 @@ export class SshTunnel implements Tunnel {
 
   async close(): Promise<void> {
     await new Promise<void>((res) => (this.server ? this.server.close(() => res()) : res()));
-    this.client?.end();
+    (await this.client?.catch(() => undefined))?.end();
     this.server = undefined;
     this.client = undefined;
   }
@@ -103,12 +120,12 @@ function sha256Fp(key: Buffer): string {
 
 // Compara host:port contra um padrão de known_hosts (lista por vírgula, entradas
 // [host]:port para porta != 22, e hostnames hasheados |1|salt|hash).
-function hostMatches(pattern: string, host: string, port: number): boolean {
+export function hostMatches(pattern: string, host: string, port: number): boolean {
   const target = port === 22 ? host : `[${host}]:${port}`;
   for (const raw of pattern.split(",")) {
     const p = raw.trim();
     if (p.startsWith("|1|")) {
-      const [, salt, hash] = p.split("|");
+      const [, , salt, hash] = p.split("|");
       const h = createHmac("sha1", Buffer.from(salt, "base64")).update(target).digest("base64");
       if (h === hash) return true;
       // porta 22 também pode estar hasheada como o host puro (já coberto por target)

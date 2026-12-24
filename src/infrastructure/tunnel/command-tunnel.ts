@@ -16,12 +16,20 @@ export class CommandTunnel implements Tunnel {
     const host = this.cfg.listenHost ?? "127.0.0.1";
     const port = this.cfg.listenPort;
 
-    this.child = spawn(this.cfg.command, this.cfg.args ?? [], { stdio: "ignore" });
-    this.child.on("error", (e) => {
-      throw new Error(`Falha ao iniciar comando de túnel "${this.cfg.command}": ${e.message}`);
+    const child = spawn(this.cfg.command, this.cfg.args ?? [], { stdio: "ignore" });
+    this.child = child;
+    // Falhas do processo viram rejeição: um throw dentro do handler derrubaria o servidor.
+    const failed = new Promise<never>((_, rej) => {
+      child.once("error", (e) => rej(new Error(`Falha ao iniciar comando de túnel "${this.cfg.command}": ${e.message}`)));
+      child.once("exit", (code) => rej(new Error(`Comando de túnel "${this.cfg.command}" saiu (código ${code}) antes de abrir a porta.`)));
     });
-
-    await waitForPort(host, port, 15000);
+    failed.catch(() => {}); // depois do race, a saída normal no close() não vira unhandled rejection
+    try {
+      await Promise.race([waitForPort(host, port, 15000), failed]);
+    } catch (e) {
+      await this.close();
+      throw e;
+    }
     return { host, port };
   }
 

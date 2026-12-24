@@ -26,7 +26,7 @@ export class PgConnection {
     this.tunnel = tunnel;
     // connectString = URL completa (postgresql://user:pass@host:5432/db). user/password
     // continuam como fallback caso a URL não os traga.
-    return new pg.Pool({
+    const pool = new pg.Pool({
       connectionString: connectString,
       // Só passa user/password quando truthy — senão sobrescreveria as creds da URL.
       ...(this.cfg.user ? { user: this.cfg.user } : {}),
@@ -34,7 +34,13 @@ export class PgConnection {
       max: this.cfg.poolMax ?? DEFAULT_POOL_MAX,
       // Teto no servidor: o Postgres cancela a query (libera CPU no banco, não só no Node).
       ...(this.cfg.queryTimeoutMs ? { statement_timeout: this.cfg.queryTimeoutMs } : {}),
+      // Evita refazer TCP+TLS+auth a cada tool call espaçada (o padrão é 10s).
+      idleTimeoutMillis: 300_000,
+      keepAlive: true,
     });
+    // Sem este listener, a queda de uma conexão OCIOSA (restart do banco, túnel) mata o processo.
+    pool.on("error", (e) => console.error(`[dba-master] conexão ociosa do Postgres caiu: ${e.message}`));
+    return pool;
   }
 
   /** Executa uma query com params posicionais e devolve as linhas. */
