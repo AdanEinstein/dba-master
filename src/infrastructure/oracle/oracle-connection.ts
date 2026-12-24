@@ -84,10 +84,12 @@ export class OracleConnection {
    */
   async session<T>(fn: (exec: <R>(sql: string) => Promise<R[]>) => Promise<T>): Promise<T> {
     const conn = await (await this.getPool()).getConnection();
+    // drop: ALTER SESSION do script não volta ao pool; callTimeout 0: deploy sem teto (documentado).
+    conn.callTimeout = 0;
     try {
       return await fn(async <R>(sql: string) => (await conn.execute<R>(sql, [], { autoCommit: true })).rows ?? []);
     } finally {
-      await conn.close();
+      await conn.close({ drop: true });
     }
   }
 
