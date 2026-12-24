@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateInterface, type ColumnInfo, type InterfaceMeta } from "../domain/types.js";
@@ -106,4 +106,25 @@ test("force repara um arquivo com o corpo danificado", async () => {
   await writeFile(file, danificado, "utf8");
   await grava(dir, {}, true);
   assert.equal(await readFile(file, "utf8"), original);
+});
+
+test("arquivo legado sem // implied: ganha a linha na reescrita sem force", async () => {
+  const dir = await novoDir();
+  const file = await grava(dir, { impliedForeignKeys: implied });
+  const legado = (await readFile(file, "utf8")).replace(/^\/\/ implied: .*\n/m, "");
+  assert.doesNotMatch(legado, /^\/\/ implied:/m);
+  assert.match(legado, /FK implícita/);
+  await writeFile(file, legado, "utf8");
+  await grava(dir, { impliedForeignKeys: implied });
+  assert.match(await readFile(file, "utf8"), /^\/\/ implied: /m);
+});
+
+test("objeto inalterado não é regravado", async () => {
+  const dir = await novoDir();
+  const meta = { freshToken: "v1", impliedForeignKeys: implied };
+  const file = await grava(dir, meta);
+  const antes = (await stat(file)).mtimeMs;
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  await grava(dir, meta);
+  assert.equal((await stat(file)).mtimeMs, antes);
 });

@@ -70,12 +70,12 @@ export async function readFreshCache(
 
 /**
  * Grava a interface .ts da tabela/view em cacheDir/<connectionName>/<OWNER>/<OBJ>.ts.
- * Só pula a escrita se hash do corpo E token de frescor forem os do arquivo atual (a menos
+ * Só pula a escrita se o conteúdo gerado for idêntico ao do arquivo atual (a menos
  * de `force`). O que `meta` não informa (`undefined`) é herdado do arquivo existente:
  * FKs implícitas e token. `impliedForeignKeys: []` apaga as implícitas.
  * O mapeamento de tipos vem do provider (DB-específico); `meta` traz kind/relacionamentos.
  *
- * ponytail: o cache é invalidado pelo hash do conteúdo. Criar uma FK em
+ * ponytail: o cache é invalidado pelo conteúdo gerado. Criar uma FK em
  * OUTRA tabela apontando p/ esta altera o conteúdo (seção "referenciada por"),
  * invalidando o cache corretamente.
  */
@@ -107,14 +107,8 @@ export async function writeTableCache(
 
   const content = generateInterface(owner, table, columns, typeToTs, effective);
 
-  if (
-    !force &&
-    existing !== undefined &&
-    readCachedHash(existing) === readCachedHash(content) &&
-    readCachedFreshToken(existing) === readCachedFreshToken(content)
-  ) {
-    return file; // inalterada
-  }
+  // Compara o arquivo inteiro: o hash não cobre o header (`// fresh:`, `// implied:`).
+  if (!force && existing === content) return file; // inalterada
 
   await mkdir(dir, { recursive: true });
   // Escrita atômica; o UUID evita colisão entre duas chamadas paralelas do mesmo processo.
