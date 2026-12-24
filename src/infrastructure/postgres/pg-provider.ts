@@ -173,8 +173,8 @@ export class PgProvider implements DatabaseProvider {
   async runSql(sql: string, maxRows = 200): Promise<RunSqlResult> {
     // ponytail: node-postgres não limita no servidor via API; recortamos o
     // resultado. Teto conhecido — para tabelas enormes, adicione LIMIT no SQL.
-    const rows = (await this.q.runSql(sql)).slice(0, maxRows);
-    return { rows, rowCount: rows.length };
+    const r = await this.q.runSql(sql, maxRows);
+    return r.rows ? { rows: r.rows, rowCount: r.rows.length } : { rowCount: r.affected ?? 0 };
   }
 
   close(): Promise<void> {

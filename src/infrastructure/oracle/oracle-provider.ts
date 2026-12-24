@@ -191,8 +191,8 @@ export class OracleProvider implements DatabaseProvider {
   }
 
   async runSql(sql: string, maxRows = 200): Promise<RunSqlResult> {
-    const rows = await this.q.runSql(sql, maxRows);
-    return { rows, rowCount: rows.length };
+    const r = await this.q.runSql(sql, maxRows);
+    return r.rows ? { rows: r.rows, rowCount: r.rows.length } : { rowCount: r.affected ?? 0 };
   }
 
   async compileObject(opts: { name?: string; schema?: string; objectType?: string; source?: string }): Promise<CompileResult[]> {

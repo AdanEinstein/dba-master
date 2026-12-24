@@ -286,8 +286,7 @@ export class MysqlProvider implements DatabaseProvider {
 
   async runSql(sql: string, maxRows = 200): Promise<RunSqlResult> {
     const raw = await this.conn.query<any>(sql);
-    const rows = Array.isArray(raw) ? raw.slice(0, maxRows) : [];
-    return { rows, rowCount: Array.isArray(raw) ? raw.length : (raw as any).affectedRows || 0 };
+    return Array.isArray(raw) ? { rows: raw.slice(0, maxRows), rowCount: raw.length } : { rowCount: (raw as any).affectedRows ?? 0 };
   }
 
   async close(): Promise<void> {

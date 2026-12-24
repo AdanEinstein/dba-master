@@ -44,6 +44,16 @@ export class PgConnection {
     return r.rows as T[];
   }
 
+  /** SQL do usuário (run_sql): rows só quando há result set; senão, linhas afetadas. */
+  async run(sql: string, maxRows: number): Promise<{ rows?: Record<string, unknown>[]; affected?: number }> {
+    const pool = await this.getPool();
+    // @types/pg não declara queryMode; o driver aceita (pg/lib/query.js). extended: o servidor
+    // recusa multi-statement antes de executar qualquer um.
+    const q: pg.QueryConfig & { queryMode: "extended" } = { text: sql, queryMode: "extended" };
+    const r = await pool.query(q);
+    return r.fields.length ? { rows: r.rows.slice(0, maxRows) } : { affected: r.rowCount ?? 0 };
+  }
+
   async close(): Promise<void> {
     const pool = await this.pool?.catch(() => undefined);
     this.pool = undefined;

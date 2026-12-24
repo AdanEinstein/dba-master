@@ -64,6 +64,19 @@ export class OracleConnection {
     }
   }
 
+  /** SQL do usuário (run_sql): rows só em consulta; em DML/DDL vem rowsAffected, já commitado. */
+  async run(sql: string, maxRows: number): Promise<{ rows?: Record<string, unknown>[]; affected?: number }> {
+    const pool = await this.getPool();
+    const conn = await pool.getConnection();
+    if (this.cfg.queryTimeoutMs) conn.callTimeout = this.cfg.queryTimeoutMs;
+    try {
+      const r = await conn.execute<Record<string, unknown>>(sql, [], { maxRows, autoCommit: true });
+      return { rows: r.rows, affected: r.rowsAffected };
+    } finally {
+      await conn.close();
+    }
+  }
+
   /**
    * Várias execuções numa sessão só: ALTER SESSION (CURRENT_SCHEMA etc.) vale p/ as seguintes.
    * autoCommit: DML de script de deploy persiste (query() devolve a conexão ao pool sem commit).

@@ -397,7 +397,7 @@ export class OracleQueries {
     );
   }
 
-  runSql(sql: string, maxRows: number): Promise<Record<string, unknown>[]> {
-    return this.conn.query<Record<string, unknown>>(sql, {}, { maxRows });
+  runSql(sql: string, maxRows: number) {
+    return this.conn.run(sql, maxRows);
   }
 }
