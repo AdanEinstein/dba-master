@@ -43,7 +43,8 @@ git push origin v1.2.0
 ```
 
 O workflow [`release.yml`](../.github/workflows/release.yml) dispara na tag `v*`, roda
-typecheck + test + build, ajusta a versão para `1.2.0` e faz `npm publish`.
+typecheck + test + build, ajusta a versão para `1.2.0` e faz `npm publish`. Depois do
+publish, um segundo job cria a release no GitHub com notas geradas a partir dos commits.
 
 ### Pré-requisitos (uma vez)
 
