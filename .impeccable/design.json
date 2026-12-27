@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T21:30:00-03:00",
+  "title": "Design System: dba-master",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Grafite",
+        "canonical": "#0d1117",
+        "tonalRamp": [
+          "#0d1117",
+          "#1b222c",
+          "#2d3744",
+          "#465364",
+          "#66748a",
+          "#8f9bad",
+          "#bcc4d0",
+          "#eef1f5"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Painel",
+        "canonical": "#12171e",
+        "tonalRamp": [
+          "#12171e",
+          "#1f2731",
+          "#313c4a",
+          "#4a5769",
+          "#6a788d",
+          "#929eaf",
+          "#bec6d1",
+          "#eff2f5"
+        ]
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Painel 2",
+        "canonical": "#171d25",
+        "tonalRamp": [
+          "#171d25",
+          "#242c37",
+          "#364150",
+          "#4f5c6e",
+          "#6e7c91",
+          "#95a1b2",
+          "#c0c8d3",
+          "#f0f2f6"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Costura",
+        "canonical": "#232a33",
+        "tonalRamp": [
+          "#161b22",
+          "#232a33",
+          "#353f4c",
+          "#4d596a",
+          "#6c798c",
+          "#939eae",
+          "#bfc6d0",
+          "#eff1f5"
+        ]
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Costura forte",
+        "canonical": "#343d49",
+        "tonalRamp": [
+          "#171c23",
+          "#252c36",
+          "#343d49",
+          "#4c5767",
+          "#6b778a",
+          "#929dad",
+          "#bec5cf",
+          "#eff1f4"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Texto",
+        "canonical": "#e6edf3",
+        "tonalRamp": [
+          "#141a20",
+          "#27313b",
+          "#3f4d5b",
+          "#5f7082",
+          "#8496a8",
+          "#abbaca",
+          "#cfdae4",
+          "#e6edf3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Secundário",
+        "canonical": "#9da7b3",
+        "tonalRamp": [
+          "#161a1f",
+          "#282f37",
+          "#404a55",
+          "#5d6976",
+          "#7f8a96",
+          "#9da7b3",
+          "#c3cad2",
+          "#eef0f3"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Terciário",
+        "canonical": "#7f8a96",
+        "tonalRamp": [
+          "#15191e",
+          "#272e36",
+          "#3e4853",
+          "#5b6672",
+          "#7f8a96",
+          "#a1aab4",
+          "#c5cbd2",
+          "#eef0f3"
+        ]
+      },
+      "green": {
+        "role": "primary",
+        "displayName": "Verde de terminal",
+        "canonical": "#3fb950",
+        "tonalRamp": [
+          "#04160a",
+          "#0c3217",
+          "#175425",
+          "#237a35",
+          "#2f9c43",
+          "#3fb950",
+          "#8ad896",
+          "#e3f6e6"
+        ]
+      },
+      "green-hi": {
+        "role": "primary",
+        "displayName": "Verde realçado",
+        "canonical": "#56d364",
+        "tonalRamp": [
+          "#05180a",
+          "#0e3618",
+          "#1a5a28",
+          "#288239",
+          "#38aa4b",
+          "#56d364",
+          "#9ae4a3",
+          "#e6f8e8"
+        ]
+      },
+      "on-green": {
+        "role": "primary",
+        "displayName": "Tinta sobre verde",
+        "canonical": "#04160a",
+        "tonalRamp": [
+          "#04160a",
+          "#0c3217",
+          "#175425",
+          "#237a35",
+          "#2f9c43",
+          "#5fc36e",
+          "#a3deac",
+          "#e8f6ea"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Azul de link",
+        "canonical": "#58a6ff",
+        "tonalRamp": [
+          "#06162b",
+          "#0d2c53",
+          "#17487f",
+          "#2468b0",
+          "#3586dc",
+          "#58a6ff",
+          "#a0cbff",
+          "#e6f1ff"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Vermelho",
+        "canonical": "#ff7b72",
+        "tonalRamp": [
+          "#2a0907",
+          "#52140f",
+          "#7f231b",
+          "#b0372d",
+          "#dc5449",
+          "#ff7b72",
+          "#ffb3ad",
+          "#ffeae8"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Âmbar",
+        "canonical": "#e3b341",
+        "tonalRamp": [
+          "#1f1603",
+          "#3e2d07",
+          "#63490e",
+          "#8b6818",
+          "#b88c27",
+          "#e3b341",
+          "#efd28c",
+          "#fbf3df"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Violeta",
+        "canonical": "#d2a8ff",
+        "tonalRamp": [
+          "#190b2b",
+          "#321853",
+          "#4f2b7e",
+          "#7043ab",
+          "#9666d3",
+          "#b98af3",
+          "#d2a8ff",
+          "#f3e9ff"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Azul-claro",
+        "canonical": "#a5d6ff",
+        "tonalRamp": [
+          "#07182a",
+          "#0f3050",
+          "#1b4d7a",
+          "#2c6ea8",
+          "#4a92d2",
+          "#77b6f0",
+          "#a5d6ff",
+          "#e8f4ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Só o h1 do hero, centralizado, max-width 15em, text-wrap balance."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h2 de seção; em .split reduz para clamp(1.5rem, 1.2rem + 1.2vw, 2rem)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3; em .feat sobe para 1.375rem com -0.018em."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Frase de apoio do hero em --muted, max-width 37em."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido; medida limitada a 38 a 44rem. Texto denso em 0.9375rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Cabeçalho de tabela, botão .copy, legenda de demonstração (.bar.say) e troca de idioma (.lang)."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Blocos pre, linha de comando, rótulo de arquivo ou tool na .bar (0.75rem), marca (1.0625rem). Sempre peso 400 com font-synthesis: none. Abaixo de 48rem o pre desce para 0.75rem."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hero-window",
+        "value": "0 28px 56px -28px #000c",
+        "purpose": "Única sombra do sistema: assenta a janela de terminal do hero (.hero .win) sobre a malha de pontos. Preta e neutra."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "--ease; usado no giro do indicador do FAQ (rotate 0.25s)."
+      },
+      {
+        "name": "state",
+        "value": "0.15s",
+        "purpose": "Transições de cor, fundo e borda em links do topo, .btn e .copy."
+      },
+      {
+        "name": "type",
+        "value": "type 0.8s steps(32, end) 0.15s backwards",
+        "purpose": "span.typed cresce de max-width 0 a 32ch, um passo e um ch por caractere do comando do hero. Só em prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "blink",
+        "value": "blink 1.1s steps(1, end) 1.2s 4",
+        "purpose": "Cursor em bloco depois do comando do hero; pisca quatro vezes e fica parado. Só em prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "reduced",
+        "value": "scroll-behavior: auto; transition: none !important",
+        "purpose": "Em prefers-reduced-motion: reduce o comando aparece inteiro, o cursor fica parado e toda transição é removida."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "nav",
+        "value": "62rem"
+      },
+      {
+        "name": "stack",
+        "value": "48rem"
+      },
+      {
+        "name": "narrow",
+        "value": "30rem"
+      }
+    ],
+    "textures": [
+      {
+        "name": "hero-dots",
+        "value": "radial-gradient(circle at 1px 1px, #8b98a83d 1px, transparent 0) center top / 28px 28px; mask-image: radial-gradient(ellipse 62% 78% at 50% 38%, #000 10%, transparent 72%)",
+        "purpose": "Malha de pontos do hero, dissolvida antes das bordas. Única textura do sistema."
+      }
+    ],
+    "focus": [
+      {
+        "name": "ring",
+        "value": "outline: 2px solid #58a6ff; outline-offset: 3px; border-radius: 4px",
+        "purpose": "Anel de foco global (:focus-visible)."
+      }
+    ],
+    "tints": [
+      {
+        "name": "err",
+        "value": "#ff7b721f",
+        "purpose": "Fundo da linha de erro (.err): --red a 12%, raio 4px, padding 0.05em 0.5em, margin-inline -0.5em."
+      },
+      {
+        "name": "copy-hover",
+        "value": "#58a6ff14",
+        "purpose": "Fundo de hover do .copy contornado."
+      },
+      {
+        "name": "copy-active",
+        "value": "#58a6ff26",
+        "purpose": "Fundo de active do .copy contornado."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "btn",
+      "description": "A única ação cheia da tela; leva à instalação.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Instalar</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.4rem 0.9rem; border-radius: 7px; background: #3fb950; color: #04160a; font: 600 0.9375rem/1.6 Geist, system-ui, sans-serif; text-decoration: none; transition: background 0.15s; } .ds-btn:hover { background: #56d364; } .ds-btn:active { background: #56d364; } .ds-btn:focus-visible { outline: 2px solid #58a6ff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Hero terminal with primary copy",
+      "kind": "custom",
+      "refersTo": "copy-hero",
+      "description": "Componente-assinatura: janela de terminal do hero com três pontos, comando e o botão copiar cheio, a ação primária da página.",
+      "html": "<div class=\"ds-win\"><div class=\"ds-bar\"><i></i><i></i><i></i><span>bash</span></div><div class=\"ds-cmd\"><code class=\"ds-sh\">npx -y dba-master@latest install</code><button class=\"ds-copy\" type=\"button\">Copiar</button></div></div>",
+      "css": ".ds-win { min-width: 0; border: 1px solid #343d49; border-radius: 10px; background: #12171e; color: #e6edf3; text-align: left; overflow: hidden; } .ds-bar { display: flex; align-items: center; gap: 0.45rem; height: 2.25rem; padding-inline: 0.875rem; border-bottom: 1px solid #232a33; color: #7f8a96; font: 400 0.75rem 'Geist Mono', ui-monospace, monospace; } .ds-bar i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #343d49; } .ds-bar span { margin-left: 0.3rem; } .ds-cmd { display: flex; align-items: center; gap: 1rem; padding: 0.875rem 0.875rem 0.875rem 1.25rem; } .ds-cmd code { flex: 1; min-width: 0; overflow-x: auto; font: 400 0.8125rem 'Geist Mono', ui-monospace, monospace; font-synthesis: none; font-variant-ligatures: none; white-space: nowrap; scrollbar-width: none; } .ds-sh::before { content: '$ '; color: #3fb950; } .ds-copy { flex: none; min-width: 6rem; min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 1px solid #3fb950; border-radius: 6px; background: #3fb950; color: #04160a; font: 600 0.9375rem Geist, system-ui, sans-serif; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; } .ds-copy:hover, .ds-copy:active { border-color: #56d364; background: #56d364; } .ds-copy:focus-visible { outline: 2px solid #58a6ff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Copy button (ghost, steps)",
+      "kind": "button",
+      "refersTo": "copy",
+      "description": "Botão copiar contornado dos passos de instalação, com o estado de confirmação ao lado.",
+      "html": "<button class=\"ds-copyg\" type=\"button\">Copiar</button> <button class=\"ds-copyg ds-copyg-done\" type=\"button\">Copiado</button>",
+      "css": ".ds-copyg { min-width: 4.75rem; min-height: 2.25rem; padding: 0.35rem 0.75rem; border: 1px solid #343d49; border-radius: 6px; background: none; color: #58a6ff; font: 500 0.8125rem Geist, system-ui, sans-serif; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; } .ds-copyg:hover { border-color: #58a6ff; background: #58a6ff14; } .ds-copyg:active { background: #58a6ff26; } .ds-copyg.ds-copyg-done { border-color: #3fb950; color: #3fb950; background: none; } .ds-copyg:focus-visible { outline: 2px solid #58a6ff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Code window with syntax",
+      "kind": "custom",
+      "refersTo": "bar-say",
+      "description": "Janela de demonstração com legenda em sans (.bar.say), ponto de estado, paleta de sintaxe e linha de erro.",
+      "html": "<figure class=\"ds-winc\"><figcaption class=\"ds-barc\"><i></i><span>Sem o dba-master</span></figcaption><pre><span class=\"ds-who\">agente  </span>Vou somar os pedidos por cliente.\n\n<span class=\"ds-k\">SELECT</span> c.name, <span class=\"ds-f\">SUM</span>(o.total)\n<span class=\"ds-k\">WHERE</span> o.created_at &gt;= <span class=\"ds-s\">'2025-01-01'</span>\n\n<span class=\"ds-err\">ORA-00942: table or view does not exist</span></pre></figure>",
+      "css": ".ds-winc { margin: 0; min-width: 0; border: 1px solid #343d49; border-radius: 10px; background: #12171e; color: #e6edf3; overflow: hidden; } .ds-barc { display: flex; align-items: center; gap: 0.45rem; height: 2.25rem; padding-inline: 0.875rem; border-bottom: 1px solid #232a33; color: #7f8a96; font: 500 0.8125rem Geist, system-ui, sans-serif; } .ds-barc i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #ff7b72; } .ds-barc span { margin-left: 0.3rem; } .ds-winc pre { margin: 0; padding: 1.125rem 1.375rem 1.25rem; overflow-x: auto; font: 400 0.8125rem/1.75 'Geist Mono', ui-monospace, monospace; font-synthesis: none; font-variant-ligatures: none; tab-size: 2; scrollbar-width: thin; } .ds-k { color: #d2a8ff; } .ds-s, .ds-f { color: #a5d6ff; } .ds-who { color: #7f8a96; } .ds-err { display: inline-block; margin-inline: -0.5em; padding: 0.05em 0.5em; border-radius: 4px; background: #ff7b721f; color: #ff7b72; }"
+    },
+    {
+      "name": "Top bar",
+      "kind": "nav",
+      "refersTo": "top",
+      "description": "Barra fixa fina com marca em mono, navegação de seções e o único botão cheio.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"6\" rx=\"7.5\" ry=\"3\"/><path d=\"M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6\"/></svg>dba-master</a><nav class=\"ds-nav\"><a href=\"#\">Demonstração</a><a href=\"#\">Recursos</a><a href=\"#\">Tools</a></nav><div class=\"ds-util\"><a class=\"ds-lang\" href=\"#\">EN</a><a class=\"ds-top-btn\" href=\"#\">Instalar</a></div></header>",
+      "css": ".ds-top { display: flex; align-items: center; gap: 1.25rem; height: 3.75rem; padding-inline: 1.25rem; border-bottom: 1px solid #232a33; background: #0d1117; } .ds-brand { display: flex; align-items: center; gap: 0.55rem; color: #e6edf3; font: 400 1.0625rem 'Geist Mono', ui-monospace, monospace; text-decoration: none; } .ds-brand svg { color: #3fb950; } .ds-nav { display: flex; gap: 1.5rem; margin-left: auto; } .ds-nav a, .ds-lang { color: #9da7b3; font: 400 0.9375rem Geist, system-ui, sans-serif; text-decoration: none; transition: color 0.15s; } .ds-nav a:hover, .ds-lang:hover { color: #e6edf3; } .ds-util { display: flex; align-items: center; gap: 1rem; padding-left: 1.25rem; border-left: 1px solid #232a33; } .ds-lang { font: 500 0.8125rem Geist, system-ui, sans-serif; letter-spacing: 0.02em; } .ds-top-btn { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.4rem 0.9rem; border-radius: 7px; background: #3fb950; color: #04160a; font: 600 0.9375rem Geist, system-ui, sans-serif; text-decoration: none; transition: background 0.15s; } .ds-top-btn:hover { background: #56d364; } .ds-top a:focus-visible { outline: 2px solid #58a6ff; outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Engine pills",
+      "kind": "chip",
+      "refersTo": "engine-pill",
+      "description": "Fileira de rótulos dos bancos suportados; não são controles.",
+      "html": "<ul class=\"ds-engines\"><li>Oracle</li><li>PostgreSQL</li><li>MySQL / MariaDB</li><li>SQL Server</li></ul>",
+      "css": ".ds-engines { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; padding: 0; list-style: none; } .ds-engines li { padding: 0.4rem 1.05rem; border: 1px solid #343d49; border-radius: 999px; color: #9da7b3; font: 400 0.875rem/1.6 Geist, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Seam grid",
+      "kind": "card",
+      "refersTo": "cells-cell",
+      "description": "Grade de células separadas por costuras de 1px, para recursos sem prova em código.",
+      "html": "<ul class=\"ds-cells\"><li><h3>Uma interface, quatro bancos</h3><p>As mesmas tools funcionam em Oracle, PostgreSQL, MySQL/MariaDB e SQL Server.</p></li><li><h3>Rede privada</h3><p>Túnel SSH por bastion, proxy SOCKS5 ou HTTP, ou um comando externo.</p></li></ul>",
+      "css": ".ds-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid #232a33; border-radius: 10px; background: #232a33; overflow: hidden; } .ds-cells li { padding: 1.5rem 1.375rem 1.625rem; background: #0d1117; } .ds-cells h3 { margin: 0; color: #e6edf3; font: 600 1.1875rem/1.3 Geist, system-ui, sans-serif; letter-spacing: -0.012em; } .ds-cells p { margin: 0.5rem 0 0; color: #9da7b3; font: 400 0.9375rem/1.6 Geist, system-ui, sans-serif; text-wrap: pretty; }"
+    },
+    {
+      "name": "Reference table",
+      "kind": "custom",
+      "refersTo": "inline-code",
+      "description": "Tabela sem moldura, só costuras horizontais, com código inline.",
+      "html": "<table class=\"ds-tbl\"><thead><tr><th scope=\"col\">Banco</th><th scope=\"col\">engine</th><th scope=\"col\">Destaques</th></tr></thead><tbody><tr><th scope=\"row\">PostgreSQL</th><td><code>postgres</code></td><td>DDL nativo de views e functions e <code>pg_monitor</code>.</td></tr><tr><th scope=\"row\">SQL Server</th><td><code>sqlserver</code></td><td>DDL via <code>sys.*</code>.</td></tr></tbody></table>",
+      "css": ".ds-tbl { width: 100%; border-collapse: collapse; text-align: left; color: #e6edf3; font: 400 1rem/1.6 Geist, system-ui, sans-serif; } .ds-tbl th, .ds-tbl td { padding: 0.9375rem 1.5rem 0.9375rem 0; border-top: 1px solid #232a33; vertical-align: top; } .ds-tbl thead th { padding-block: 0 0.75rem; border-top: 0; color: #7f8a96; font-size: 0.8125rem; font-weight: 500; } .ds-tbl tbody th { font-weight: 600; white-space: nowrap; } .ds-tbl td { color: #9da7b3; } .ds-tbl code { font: 400 0.875em 'Geist Mono', ui-monospace, monospace; font-synthesis: none; white-space: nowrap; padding: 0.1em 0.38em; border: 1px solid #232a33; border-radius: 5px; background: #171d25; }"
+    },
+    {
+      "name": "FAQ disclosure",
+      "kind": "custom",
+      "refersTo": "top",
+      "description": "Lista de perguntas em details nativo, separadas por costuras, com sinal de mais desenhado em CSS.",
+      "html": "<div class=\"ds-faq\"><details><summary>Preciso instalar o Oracle Instant Client?</summary><p>Não. O modo thin, que é o padrão, é JavaScript puro.</p></details><details><summary>A IA tem acesso à senha do banco?</summary><p>Não. Nenhuma tool retorna credenciais.</p></details></div>",
+      "css": ".ds-faq { color: #e6edf3; font: 400 1rem/1.6 Geist, system-ui, sans-serif; } .ds-faq details { border-top: 1px solid #232a33; } .ds-faq details:last-child { border-bottom: 1px solid #232a33; } .ds-faq summary { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 1.125rem; font-size: 1.0625rem; font-weight: 500; cursor: pointer; list-style: none; } .ds-faq summary::-webkit-details-marker { display: none; } .ds-faq summary::after { content: ''; flex: none; width: 0.75rem; height: 0.75rem; margin-top: 0.5rem; background: linear-gradient(#9da7b3 0 0) center / 100% 1.5px no-repeat, linear-gradient(#9da7b3 0 0) center / 1.5px 100% no-repeat; transition: rotate 0.25s cubic-bezier(0.16, 1, 0.3, 1); } .ds-faq details[open] summary::after { rotate: 90deg; background-size: 0 0, 1.5px 100%; } .ds-faq summary:hover { color: #fff; } .ds-faq summary:focus-visible { outline: 2px solid #58a6ff; outline-offset: 3px; border-radius: 4px; } .ds-faq p { max-width: 42rem; margin: 0; padding-bottom: 1.375rem; color: #9da7b3; } @media (prefers-reduced-motion: reduce) { .ds-faq summary::after { transition: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O de sempre, tocado a sério",
+    "overview": "O sistema é o canon da categoria, escolhido de propósito: a página escura de ferramenta de banco para dev, na mesma prateleira de Supabase, Neon e PlanetScale. Fundo grafite azulado, um comando de instalação dentro de uma janela de terminal no centro, e nada além de schema, SQL e JSON como ilustração. A diferença não está na forma, está na disciplina: nenhum brilho, nenhuma promessa inflada, nenhuma decoração que não seja saída real da ferramenta.\n\nA profundidade vem de costuras, não de sombras. Superfícies sobem um degrau de luminosidade por vez (`--bg`, `--panel`, `--panel-2`) e são separadas por linhas de 1px (`--seam`, `--seam-strong`). A cor é escassa e tem função: verde para ação e sucesso, azul para link e controle secundário, vermelho para erro e nada mais. Dentro das janelas de código vale a paleta de sintaxe (violeta, azul-claro, âmbar), e só ali.\n\nO sistema recusa o que a categoria costuma exagerar: glow neon, texto em gradiente, sombra colorida, cards flutuantes, ícones decorativos por recurso e o vocabulário de hype de IA.",
+    "keyCharacteristics": [
+      "Tema único escuro (`color-scheme: dark`), sem variante clara.",
+      "Costuras de 1px no lugar de sombra e de card.",
+      "Duas famílias: Geist para texto e rótulo, Geist Mono só para o que se digita ou sai de uma máquina.",
+      "Código real como única imagem da página.",
+      "Um único momento de movimento: o comando do hero sendo digitado.",
+      "Estático, sem build, fontes self-hosted em subset latin."
+    ],
+    "rules": [
+      {
+        "name": "The Verde Faz, Azul Leva Rule",
+        "body": "Verde é o que executa ou deu certo; azul é o que navega ou copia. Fundo cheio é sempre verde e fica reservado à ação de instalar (o `.btn` do topo e o `.copy` do hero); azul nunca vira fundo sólido.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sintaxe Fica na Janela Rule",
+        "body": "`--violet`, `--sky` e `--amber` só aparecem dentro de `.win`; fora dela não existem.",
+        "section": "colors"
+      },
+      {
+        "name": "The Vermelho é Erro Rule",
+        "body": "`--red` nunca é sintaxe nem ênfase. Aparece só onde algo falhou: a linha `.err` e o ponto `bad` da `.bar`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Três Cinzas Rule",
+        "body": "Texto tem três níveis e só três: `--fg` para o que se lê primeiro, `--muted` para apoio, `--dim` para legenda e metadado. `--dim` não desce de 0.75rem nem carrega informação essencial.",
+        "section": "colors"
+      },
+      {
+        "name": "The Digitável é Mono Rule",
+        "body": "Geist Mono é só para o que o visitante digita, copia ou vê sair de uma máquina: comando, identificador, caminho de arquivo, nome de tool e a própria marca `dba-master`, sempre com `font-variant-ligatures: none`. Rótulo de interface não é digitável e vai em sans: nome de banco nas pílulas, troca de idioma, legenda de demonstração. Prosa nunca vai em mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Costura, Não Sombra Rule",
+        "body": "Separação é uma linha de 1px em `--seam`; objeto é uma borda de 1px em `--seam-strong`. Sombra existe uma vez, é preta e fica no terminal do hero. Sombra colorida e glow não existem.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Grade de Costura Rule",
+        "body": "Um conjunto de células se desenha com `gap: 1px` sobre um contêiner de fundo `--seam`, cada célula com fundo `--bg` (`.cells`). As linhas são o que sobra, não bordas somadas.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Janela Mostra Saída Real Rule",
+        "body": "Uma `.win` só contém o que a ferramenta ou o terminal produziria: comando, SQL, JSON, arquivo de configuração. Exemplo fictício é rotulado como tal em `.note`. Nunca um número de vitrine nem um depoimento.",
+        "section": "components"
+      },
+      {
+        "name": "The Um Movimento Rule",
+        "body": "A página tem uma animação de entrada, a do comando do hero. Seções não entram com fade, nada se move com a rolagem.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do separar com costura de 1px (`--seam`) e contornar objeto com `--seam-strong`.",
+      "Do reservar o fundo cheio verde à ação de instalar (`.btn` do topo e `.hero .copy`); as demais ações são contornadas em azul (`.copy`).",
+      "Do usar Geist Mono para todo comando, identificador, caminho e para a marca `dba-master`, em minúsculas e com hífen; rótulo de interface vai em Geist sans.",
+      "Do pôr na `.bar` só ponto que informa estado (`bad`, `good`) ou os três pontos do terminal do hero.",
+      "Do provar cada afirmação com uma `.win` de saída real e rotular exemplo fictício em `.note`.",
+      "Do escrever a ressalva técnica ao lado da promessa (`p.note` em `--dim`), como na guarda read-only.",
+      "Do manter texto de apoio em `--muted` e legenda em `--dim`; ambos passam AA sobre `--bg` e `--panel`.",
+      "Do colocar toda animação dentro de `prefers-reduced-motion: no-preference` e manter o anel de foco azul de 2px com `outline-offset: 3px`.",
+      "Do espelhar qualquer mudança em `docs/index.html` e `docs/en/index.html`; as duas páginas compartilham `site.css`."
+    ],
+    "donts": [
+      "Don't usar glow neon, sombra colorida ou `box-shadow` fora da janela do hero.",
+      "Don't usar texto em gradiente, fundo em gradiente decorativo ou vidro fosco.",
+      "Don't usar vocabulário de hype de IA (\"revolucionário\", \"mágico\", \"10x\") nem promessa sem evidência no README.",
+      "Don't inventar depoimento, logo de cliente, benchmark ou número de uso.",
+      "Don't usar `--violet`, `--sky` ou `--amber` fora de uma `.win`, nem `--red` para algo que não seja erro, sintaxe incluída.",
+      "Don't pôr nome de banco, rótulo de navegação ou legenda em mono, nem deixar o navegador sintetizar negrito em `code`.",
+      "Don't transformar `.cells`, `.feat` ou linhas de tabela em cards com sombra, hover de elevação ou ícone decorativo.",
+      "Don't adicionar animação de entrada por seção, parallax ou efeito de rolagem.",
+      "Don't criar tema claro nem carregar fonte, script ou imagem de terceiros; a página é estática, sem build e self-hosted.",
+      "Don't vender a guarda read-only como fronteira dura."
+    ]
+  }
+}

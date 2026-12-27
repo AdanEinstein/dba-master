@@ -10,7 +10,7 @@
 [![node](https://img.shields.io/node/v/dba-master)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/dba-master)](LICENSE)
 
-🇧🇷 Português · [🇺🇸 English](README.en.md)
+🇧🇷 Português · [🇺🇸 English](README.en.md) · [🌐 Site](https://adaneinstein.github.io/dba-master/)
 
 </div>
 
@@ -163,6 +163,7 @@ Com o [MCP Inspector](https://github.com/modelcontextprotocol/inspector): `npx @
 
 ## 📚 Documentação
 
+- [Site do projeto](https://adaneinstein.github.io/dba-master/) — visão geral e demonstração
 - [Instalação e configuração](docs/instalacao.md) — `connections.json`, env vars, túnel, geração de interfaces
 - [Agentes de IA](docs/agentes.md) — destinos de instalação por agente
 - [Tools MCP](docs/tools.md) — referência completa, monitoramento e cache de tipos
