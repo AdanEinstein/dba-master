@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-27T23:27:17.479Z",
+        "reason": "canon escolhido pelo usuário na rodada de direção (prateleira Supabase/Neon/PlanetScale)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-27T23:27:17.495Z",
+        "reason": "canon escolhido pelo usuário na rodada de direção"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-12-27T23:27:17.510Z",
+        "reason": "falso positivo: padding-block em clamp() no site.css; computado >= 24px em 375px (section 64px, .feat 32px, .steps li 24px)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/en/index.html"
+        ],
+        "createdAt": "2026-12-27T23:27:17.524Z",
+        "reason": "falso positivo: padding-block em clamp() no site.css; computado >= 24px em 375px (section 64px, .feat 32px, .steps li 24px)"
+      }
+    ]
+  }
+}

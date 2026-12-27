@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dba-master — servidor MCP de banco de dados para agentes de IA</title>
+<meta name="description" content="Servidor MCP que dá ao seu agente de IA o schema real do banco: Oracle, PostgreSQL, MySQL/MariaDB e SQL Server. Tabelas, DDL, relacionamentos e monitoramento em JSON compacto.">
+<link rel="canonical" href="https://adaneinstein.github.io/dba-master/">
+<link rel="alternate" hreflang="pt-BR" href="https://adaneinstein.github.io/dba-master/">
+<link rel="alternate" hreflang="en" href="https://adaneinstein.github.io/dba-master/en/">
+<link rel="alternate" hreflang="x-default" href="https://adaneinstein.github.io/dba-master/en/">
+<meta name="theme-color" content="#0d1117">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="dba-master — o schema real do seu banco para o seu agente de IA">
+<meta property="og:description" content="Servidor MCP de introspecção profunda para Oracle, PostgreSQL, MySQL/MariaDB e SQL Server.">
+<meta property="og:url" content="https://adaneinstein.github.io/dba-master/">
+<meta property="og:image" content="https://adaneinstein.github.io/dba-master/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Página do dba-master: título, descrição e o comando npx -y dba-master@latest install em um terminal.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dba-master","description":"Servidor MCP de introspecção profunda de banco de dados para agentes de IA: Oracle, PostgreSQL, MySQL/MariaDB e SQL Server.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","url":"https://adaneinstein.github.io/dba-master/","downloadUrl":"https://www.npmjs.com/package/dba-master","codeRepository":"https://github.com/AdanEinstein/dba-master","license":"https://opensource.org/license/isc-license-txt","author":{"@type":"Person","name":"AdanEinstein","url":"https://github.com/AdanEinstein"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#conteudo" aria-label="dba-master, início">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/></svg>
+      dba-master
+    </a>
+    <nav aria-label="Seções">
+      <a href="#demo">Demonstração</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#bancos">Bancos</a>
+      <a href="#tools">Tools</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+    <div class="util">
+      <a class="lang" href="en/" hreflang="en" lang="en" aria-label="EN, English version">EN</a>
+      <a href="https://github.com/AdanEinstein/dba-master" aria-label="dba-master no GitHub">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+      </a>
+      <a class="btn" href="#instalar">Instalar</a>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<section class="hero">
+  <div class="wrap">
+    <h1>O schema real do seu banco para o seu agente de IA.</h1>
+    <p class="lead">O dba-master é um servidor MCP que dá a Claude Code, Cursor, Copilot e outros agentes introspecção profunda de Oracle, PostgreSQL, MySQL/MariaDB e SQL Server, em JSON compacto.</p>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span>bash</span></div>
+      <div class="cmd">
+        <code class="sh"><span class="typed">npx -y dba-master@latest install</span></code>
+        <button class="copy" type="button" aria-live="polite" data-copy="npx -y dba-master@latest install" data-done="Copiado">Copiar</button>
+      </div>
+    </div>
+    <ul class="engines" aria-label="Bancos suportados">
+      <li>Oracle</li>
+      <li>PostgreSQL</li>
+      <li>MySQL / MariaDB</li>
+      <li>SQL Server</li>
+    </ul>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="head">
+      <h2>O agente para de chutar nome de tabela.</h2>
+      <p>Sem acesso ao catálogo, o agente inventa um schema plausível e erra. Com o dba-master, ele consulta o banco antes de escrever a query.</p>
+    </div>
+    <div class="duo">
+      <figure class="win">
+        <figcaption class="bar say"><i class="bad"></i><span>Sem o dba-master</span></figcaption>
+<pre><span class="who">você    </span>Qual cliente mais comprou
+        em 2025?
+
+<span class="who">agente  </span>Vou somar os pedidos
+        por cliente.
+
+<span class="k">SELECT</span> c.name, <span class="f">SUM</span>(o.total)
+<span class="k">FROM</span> orders o
+<span class="k">JOIN</span> customers c
+  <span class="k">ON</span> c.id = o.customer_id
+<span class="k">WHERE</span> o.created_at &gt;= <span class="k">DATE</span> <span class="s">'2025-01-01'</span>
+<span class="k">GROUP BY</span> c.name
+
+<span class="err">ORA-00942: table or view does not exist</span>
+
+<span class="who">agente  </span>Talvez a tabela se chame
+        ORDER_HEADER. Vou tentar
+        de novo.</pre>
+      </figure>
+      <figure class="win">
+        <figcaption class="bar say"><i class="good"></i><span>Com o dba-master</span></figcaption>
+<pre><span class="who">você    </span>Qual cliente mais comprou
+        em 2025?
+
+<span class="f">search_tables</span> { "pattern": "pedido" }
+<span class="c">  ERP.PEDIDO, ERP.ITEM_PEDIDO</span>
+<span class="f">describe_table</span> { "table": "PEDIDO" }
+<span class="c">  .dba-master/types/prod/ERP/PEDIDO.ts</span>
+<span class="f">infer_relationships</span> { "schema": "ERP" }
+<span class="c">  PEDIDO.ID_CLIENTE
+    → CLIENTE.ID (high)</span>
+
+<span class="k">SELECT</span> c.NM_CLIENTE, <span class="f">SUM</span>(p.VL_TOTAL)
+<span class="k">FROM</span> ERP.PEDIDO p
+<span class="k">JOIN</span> ERP.CLIENTE c
+  <span class="k">ON</span> c.ID = p.ID_CLIENTE
+<span class="k">WHERE</span> p.DT_EMISSAO &gt;= <span class="k">DATE</span> <span class="s">'2025-01-01'</span>
+<span class="k">GROUP BY</span> c.NM_CLIENTE
+
+<span class="ok">run_sql: 1.284 linhas, nenhum erro</span></pre>
+      </figure>
+    </div>
+    <p class="note">Exemplo ilustrativo, com um schema fictício.</p>
+  </div>
+</section>
+
+<section id="recursos">
+  <div class="wrap">
+    <div class="head">
+      <h2>Feito para o banco que você tem de verdade.</h2>
+      <p>Legado, sem chave estrangeira declarada, atrás de um bastion. O dba-master foi construído para esse cenário.</p>
+    </div>
+
+    <div class="feat">
+      <div>
+        <h3>FKs implícitas, com evidência</h3>
+        <p><code>infer_relationships</code> reconstrói as chaves estrangeiras que nunca foram declaradas, a partir da convenção de nomes. Cada candidata vem com nível de confiança e o motivo, para você e o agente decidirem se confiam.</p>
+      </div>
+      <figure class="win">
+        <figcaption class="bar"><span>infer_relationships</span></figcaption>
+<pre>{ "cols": [<span class="s">"from"</span>, <span class="s">"to"</span>,
+    <span class="s">"confidence"</span>, <span class="s">"evidence"</span>],
+  "rows": [[
+    <span class="s">"ERP.PEDIDO.ID_CLIENTE"</span>,
+    <span class="s">"ERP.CLIENTE.ID"</span>,
+    <span class="ok">"high"</span>,
+<span class="s hang">"nome 'ID_CLIENTE' → tabela CLIENTE (PK ID)"</span>  ], [
+    <span class="s">"ERP.ITEM_PEDIDO.CD_PROD"</span>,
+    <span class="s">"ERP.PRODUTO.CD_PROD"</span>,
+    <span class="warn">"medium"</span>,
+<span class="s hang">"coluna 'CD_PROD' casa com a PK de PRODUTO"</span>  ]],
+  "count": 2 }</pre>
+      </figure>
+    </div>
+
+    <div class="feat">
+      <div>
+        <h3>Menos tokens por resposta</h3>
+        <p>As listagens saem em formato colunar, com o nome das colunas uma vez só: cerca de 40% menos tokens. E cada <code>describe_table</code> vira uma interface TypeScript em cache incremental, que o agente lê em vez de repetir o describe.</p>
+      </div>
+      <figure class="win">
+        <figcaption class="bar"><span>.dba-master/types/prod/ERP/PEDIDO.ts</span></figcaption>
+<pre><span class="c">// ERP.PEDIDO
+// kind: table
+/**
+ * PK: ID_PEDIDO
+ * INDEX: IX_PEDIDO_CLI (ID_CLIENTE)
+ * FK implícita (inferida)
+ *   → ERP.CLIENTE.ID [high]
+ */</span>
+<span class="k">export interface</span> <span class="f">Pedido</span> {
+  <span class="c">/** NUMBER */</span>
+  ID_PEDIDO: <span class="s">number</span>;
+  <span class="c">/** NUMBER — FK? → ERP.CLIENTE.ID
+   *  (implícita, high) */</span>
+  ID_CLIENTE: <span class="s">number</span>;
+  <span class="c">/** VARCHAR2(1) — A=aberto,
+   *  F=faturado, C=cancelado */</span>
+  ST_PEDIDO: <span class="s">string</span>;
+  <span class="c">/** NUMBER(12,2) (nullable) */</span>
+  VL_TOTAL?: <span class="s">number</span> | <span class="s">null</span>;
+}</pre>
+      </figure>
+    </div>
+
+    <div class="feat">
+      <div>
+        <h3>Somente leitura até você liberar</h3>
+        <p>Toda conexão nasce read-only: <code>run_sql</code> só aceita <code>SELECT</code>, <code>WITH</code> e <code>EXPLAIN</code>. Nenhuma tool devolve usuário, senha ou connection string, e o <code>connections.json</code> aceita <code>${VAR}</code> para o segredo nem ficar no arquivo.</p>
+        <p class="note">A guarda confere o primeiro token do statement; não é um parser SQL. Para uma fronteira dura, use um usuário de banco só com <code>GRANT SELECT</code>.</p>
+      </div>
+      <figure class="win">
+        <figcaption class="bar"><span>.dba-master/connections.json</span></figcaption>
+<pre>{ "prod": {
+    "engine": <span class="s">"oracle"</span>,
+    "user": <span class="s">"${DBA_PROD_USER}"</span>,
+    "password": <span class="s">"${DBA_PROD_PASS}"</span>,
+    "connectString": <span class="s">"${DBA_PROD_CS}"</span>
+} }</pre>
+<pre><span class="f">run_sql</span> {
+  "sql": "DELETE FROM ERP.PEDIDO" }
+<span class="err">Conexão "prod" é read-only: escrita
+(só SELECT/WITH/EXPLAIN) bloqueado.</span></pre>
+      </figure>
+    </div>
+
+    <ul class="cells">
+      <li>
+        <h3>Uma interface, quatro bancos</h3>
+        <p>As mesmas tools funcionam em Oracle, PostgreSQL, MySQL/MariaDB e SQL Server.</p>
+      </li>
+      <li>
+        <h3>Rede privada</h3>
+        <p>Túnel SSH por bastion, proxy SOCKS5 ou HTTP, ou um comando externo como <code>cloud-sql-proxy</code> e <code>aws ssm</code>.</p>
+      </li>
+      <li>
+        <h3>Monitoramento de DBA</h3>
+        <p>Sessões, locks, top queries, vacuum, tablespace, replicação e Data Guard, direto pelo agente.</p>
+      </li>
+      <li>
+        <h3>Zero dependência nativa</h3>
+        <p>Oracle em modo thin, JavaScript puro. Sem Instant Client para instalar.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="bancos">
+  <div class="wrap">
+    <div class="head">
+      <h2>Bancos suportados</h2>
+      <p>O campo <code>engine</code> de cada conexão define o dialeto. O agente descobre qual é com <code>list_connections</code>.</p>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr><th scope="col">Banco</th><th scope="col">engine</th><th scope="col">Destaques</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Oracle</th>
+          <td class="eng"><code>oracle</code></td>
+          <td>Thin ou thick, packages PL/SQL, jobs agendados, DDL via <code>DBMS_METADATA</code>, <code>compile_object</code> e <code>ora_monitor</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">PostgreSQL</th>
+          <td class="eng"><code>postgres</code></td>
+          <td>DDL nativo de views e functions, <code>CREATE TABLE</code> reconstruído e <code>pg_monitor</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">MySQL / MariaDB</th>
+          <td class="eng"><code>mysql</code></td>
+          <td>Tabelas, views, events, dicionário via <code>information_schema</code> e <code>mysql_monitor</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">SQL Server</th>
+          <td class="eng"><code>sqlserver</code></td>
+          <td>Tabelas, views, procedures, functions e triggers, DDL via <code>sys.*</code> e comentários <code>MS_Description</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap split">
+    <div>
+      <div class="head">
+        <h2>Tools MCP</h2>
+        <p>Tudo volta como JSON estruturado, pensado para o agente consumir.</p>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr><th scope="col">Área</th><th scope="col">Tools</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Conexões</th><td class="tools"><code>list_connections</code></td></tr>
+          <tr><th scope="row">Tabelas e views</th><td class="tools"><code>list_tables</code> <code>search_tables</code> <code>describe_table</code> <code>list_views</code> <code>describe_view</code></td></tr>
+          <tr><th scope="row">Relacionamentos</th><td class="tools"><code>get_relationships</code> <code>infer_relationships</code></td></tr>
+          <tr><th scope="row">Código e DDL</th><td class="tools"><code>get_ddl</code> <code>list_procedures</code> <code>list_packages</code> <code>list_schedulers_jobs</code> <code>compile_object</code></td></tr>
+          <tr><th scope="row">SQL</th><td class="tools"><code>run_sql</code></td></tr>
+          <tr><th scope="row">Interfaces TypeScript</th><td class="tools"><code>generate_interfaces</code></td></tr>
+          <tr><th scope="row">Monitoramento</th><td class="tools"><code>pg_monitor</code> <code>ora_monitor</code> <code>mysql_monitor</code></td></tr>
+          <tr><th scope="row">Sessões</th><td class="tools"><code>pg_kill_session</code> <code>ora_kill_session</code> <code>mysql_kill_session</code></td></tr>
+        </tbody>
+      </table>
+      <p class="more"><a href="https://github.com/AdanEinstein/dba-master/blob/main/docs/tools.md">Referência completa das tools</a></p>
+    </div>
+    <div>
+      <div class="head">
+        <h2>Skills prontas</h2>
+        <p>O install também entrega slash commands que ensinam o agente a usar as tools.</p>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr><th scope="col">Comando</th><th scope="col">Para quê</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>/dba-investigate</code></th><td>Investiga o schema e propõe queries, modelagem ou diagnóstico.</td></tr>
+          <tr><th scope="row"><code>/dba-legacy-map</code></th><td>Engenharia reversa de banco legado: FKs implícitas, PL/SQL e jobs.</td></tr>
+          <tr><th scope="row"><code>/dba-wiring</code></th><td>Garante que toda entrega esteja ancorada em output real das tools.</td></tr>
+          <tr><th scope="row"><code>/dba-reprocessor</code></th><td>Planeja reprocessamento e correção de dados em massa.</td></tr>
+          <tr><th scope="row"><code>/dba-script-gen</code></th><td>Gera SQL idempotente e transacional no dialeto da conexão.</td></tr>
+          <tr><th scope="row"><code>/dba-pg-monitor</code></th><td>Diagnóstico guiado de PostgreSQL: sessões, locks, vacuum, replicação.</td></tr>
+          <tr><th scope="row"><code>/dba-ora-monitor</code></th><td>Diagnóstico guiado de Oracle: sessões, locks, top SQL, tablespace.</td></tr>
+          <tr><th scope="row"><code>/dba-mysql-monitor</code></th><td>Diagnóstico guiado de MySQL e MariaDB: sessões, locks, threads.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="wrap">
+    <div class="head">
+      <h2>Comece em 30 segundos</h2>
+      <p>Sem clonar, sem build. Um comando interativo cria as conexões e registra o servidor em Claude Code, Claude Desktop, GitHub Copilot CLI, Cursor, Opencode e Antigravity.</p>
+    </div>
+    <ul class="steps">
+      <li>
+        <div>
+          <h3>Instalação guiada</h3>
+          <p>Conexões e registro nos agentes em um passo. Exige Node 22 ou superior.</p>
+        </div>
+        <div class="win">
+          <div class="cmd">
+            <code class="sh">npx -y dba-master@latest install</code>
+            <button class="copy" type="button" aria-live="polite" data-copy="npx -y dba-master@latest install" data-done="Copiado">Copiar</button>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Só registrar no Claude Code</h3>
+          <p>Para quem já tem o <code>connections.json</code> pronto.</p>
+        </div>
+        <div class="win">
+          <div class="cmd">
+            <code class="sh">claude mcp add dba-master -s user -- npx -y dba-master@latest</code>
+            <button class="copy" type="button" aria-live="polite" data-copy="claude mcp add dba-master -s user -- npx -y dba-master@latest" data-done="Copiado">Copiar</button>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Plugin do Claude Code</h3>
+          <p>Servidor MCP e as oito skills de uma vez, listado em Plugins como DBA Master.</p>
+        </div>
+        <div class="win">
+          <div class="cmd">
+            <code>/plugin marketplace add AdanEinstein/dba-master</code>
+            <button class="copy" type="button" aria-live="polite" data-copy="/plugin marketplace add AdanEinstein/dba-master" data-done="Copiado">Copiar</button>
+          </div>
+          <div class="cmd">
+            <code>/plugin install dba-master@dba-master</code>
+            <button class="copy" type="button" aria-live="polite" data-copy="/plugin install dba-master@dba-master" data-done="Copiado">Copiar</button>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Outro cliente MCP</h3>
+          <p>Qualquer cliente funciona via stdio com esta configuração.</p>
+        </div>
+        <div class="win">
+          <div class="cmd">
+            <code>{ "command": "npx", "args": ["-y", "dba-master@latest"] }</code>
+            <button class="copy" type="button" aria-live="polite" data-copy='{ "command": "npx", "args": ["-y", "dba-master@latest"] }' data-done="Copiado">Copiar</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <div class="ask">
+      <p>Depois, reabra o agente e peça:</p>
+      <blockquote>Use o dba-master para investigar por que a query de pedidos está lenta.</blockquote>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap qa">
+    <div class="head">
+      <h2>Perguntas frequentes</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Preciso instalar o Oracle Instant Client?</summary>
+        <p>Não. O modo thin, que é o padrão, é JavaScript puro. Só use <code>"thick": true</code> se precisar de recursos do client nativo.</p>
+      </details>
+      <details>
+        <summary>O agente consegue alterar ou apagar dados?</summary>
+        <p>Só se você marcar a conexão com <code>readOnly: false</code>. O padrão é somente leitura.</p>
+      </details>
+      <details>
+        <summary>A IA tem acesso à senha do banco?</summary>
+        <p>Não. Nenhuma tool retorna credenciais e, com <code>${VAR}</code>, o segredo nem fica no <code>connections.json</code>.</p>
+      </details>
+      <details>
+        <summary>Meu banco só é acessível por bastion ou VPN. Funciona?</summary>
+        <p>Sim: túnel SSH, proxy SOCKS5 ou HTTP CONNECT, ou um comando externo, configurados por conexão. Veja <a href="https://github.com/AdanEinstein/dba-master/blob/main/docs/instalacao.md">instalação e configuração</a>.</p>
+      </details>
+      <details>
+        <summary>Posso usar várias conexões ao mesmo tempo?</summary>
+        <p>Sim. Cada tool aceita <code>connectionName</code>, e o agente descobre as conexões disponíveis com <code>list_connections</code>.</p>
+      </details>
+      <details>
+        <summary>Como testar sem um agente?</summary>
+        <p>Com o <a href="https://github.com/modelcontextprotocol/inspector">MCP Inspector</a>: <code class="long">npx @modelcontextprotocol/inspector npx -y dba-master@latest</code>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>dba-master · licença ISC · © AdanEinstein</p>
+    <ul>
+      <li><a href="https://github.com/AdanEinstein/dba-master">GitHub</a></li>
+      <li><a href="https://www.npmjs.com/package/dba-master">npm</a></li>
+      <li><a href="https://github.com/AdanEinstein/dba-master/tree/main/docs">Documentação</a></li>
+      <li><a href="https://github.com/AdanEinstein/dba-master/issues">Issues</a></li>
+      <li><a href="en/" hreflang="en" lang="en">English</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+document.addEventListener("click", function (e) {
+  var b = e.target.closest(".copy");
+  if (!b || b.classList.contains("done")) return;
+  var label = b.textContent;
+  navigator.clipboard.writeText(b.dataset.copy).then(function () {
+    b.textContent = b.dataset.done;
+    b.classList.add("done");
+    setTimeout(function () { b.textContent = label; b.classList.remove("done"); }, 1600);
+  }, function () {
+    // sem permissão de clipboard: seleciona o comando para o Ctrl+C manual
+    getSelection().selectAllChildren(b.previousElementSibling);
+  });
+});
+</script>
+</body>
+</html>

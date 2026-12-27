@@ -10,7 +10,7 @@
 [![node](https://img.shields.io/node/v/dba-master)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/dba-master)](LICENSE)
 
-[🇧🇷 Português](README.md) · 🇺🇸 English
+[🇧🇷 Português](README.md) · 🇺🇸 English · [🌐 Website](https://adaneinstein.github.io/dba-master/en/)
 
 </div>
 
@@ -158,6 +158,8 @@ Yes. Every tool accepts `connectionName`; the agent discovers them with `list_co
 With the [MCP Inspector](https://github.com/modelcontextprotocol/inspector): `npx @modelcontextprotocol/inspector npx -y dba-master@latest`.
 
 ## 📚 Documentation
+
+Project website: [adaneinstein.github.io/dba-master/en](https://adaneinstein.github.io/dba-master/en/).
 
 The detailed docs are currently in Portuguese:
 

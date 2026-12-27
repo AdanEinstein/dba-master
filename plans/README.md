@@ -23,6 +23,7 @@ tem timeout de 20 s e estoura quando a máquina está carregada — o shutdown e
 | [009](009-fks-ddl-e-inferencia-corretos.md) | FKs de entrada, DDL e inferência corretos (PG/Oracle/SQL Server) | P2 | M | — | DONE |
 | [010](010-dependencias-node-e-release.md) | Dependências iguais às do usuário, Node mínimo real, release enxuto | P2 | S–M | — | DONE |
 | [011](011-docs-e-skills-em-dia.md) | Documentação e skills batem com o código | P3 | S | parcial: 006, 008, 010 | DONE |
+| [012](012-site-imagem-social-e-fundo-escuro.md) | Site tem imagem de compartilhamento e não pisca branco ao carregar | P2 | S | — | DONE |
 
 Valores de status: TODO | IN PROGRESS | DONE | BLOCKED (com motivo em uma linha) | REJECTED (com justificativa em uma linha)
 
@@ -176,3 +177,12 @@ Não são problemas; são o que o código parece querer virar. Estimativas gross
 `setup/banner.ts` (cosmético), `package-lock.json` linha a linha, histórico git além dos
 últimos 50 commits, e todo comportamento que depende de banco, bastion ou proxy reais —
 nenhum foi usado. O `dist/` não foi auditado (é saída de build).
+
+## Auditoria do site (2026-12-27)
+
+Rodada `improve` restrita ao site estático em `docs/` (`index.html`, `en/index.html`,
+`assets/site.css`): performance, acessibilidade e SEO. Medição no Chrome (390x844, CPU 4x,
+Slow 4G, servidor local): Lighthouse 100 em acessibilidade, boas práticas e SEO; LCP 262 ms;
+CLS 0,00. Dois achados viraram o plano 012, executado no mesmo dia. O que foi considerado e
+rejeitado está registrado no próprio plano. Não auditado: o site publicado no GitHub Pages
+(compressão e cache reais) e navegadores além do Chrome.
