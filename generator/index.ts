@@ -1,5 +1,5 @@
 import { intro, outro, spinner, log, select, multiselect, isCancel } from "@clack/prompts";
-import cfonts from "cfonts";
+import { renderLogo } from "../setup/banner.js";
 
 import { loadConfig } from "../src/config.js";
 import { ProviderManager } from "../src/infrastructure/provider-manager.js";
@@ -15,7 +15,7 @@ async function listSchemas(db: DatabaseProvider): Promise<string[]> {
 }
 
 // Subcomando `npx -y dba-master@latest generate`: compila as interfaces .ts do schema, standalone.
-// UI animada no mesmo estilo do setup (cfonts + spinner @clack).
+// UI no mesmo estilo do setup (logo em blocos + spinner @clack).
 export async function runGenerate(args: string[]): Promise<void> {
   const flag = (name: string) => {
     const i = args.indexOf(name);
@@ -28,20 +28,7 @@ export async function runGenerate(args: string[]): Promise<void> {
   const force = args.includes("--force");
 
   console.clear();
-  cfonts.say("DBA-MASTER", {
-    font: "block",
-    align: "left",
-    colors: ["#f80", "#f40"],
-    background: "transparent",
-    letterSpacing: 1,
-    lineHeight: 1,
-    space: true,
-    maxLength: "0",
-    gradient: ["red", "blue"],
-    independentGradient: false,
-    transitionGradient: true,
-    env: "node",
-  });
+  console.log(renderLogo(["red", "blue"], process.stdout.columns || 80).join("\n"));
 
   intro("Compilando interfaces do schema");
 

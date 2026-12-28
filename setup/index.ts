@@ -495,7 +495,7 @@ export async function runInstaller(args: string[] = []) {
 
   if (!fast) {
     console.clear();
-    await showBanner({ colors: ["#f80", "#f40"], gradient: ["red", "blue"] });
+    await showBanner({ gradient: ["red", "blue"] });
     intro("Instalador do DBA-Master");
   }
 
@@ -579,7 +579,7 @@ export async function runUninstaller(args: string[] = []) {
 
   if (!fast) {
     console.clear();
-    await showBanner({ colors: ["#f00", "#f40"], gradient: ["red", "magenta"] });
+    await showBanner({ gradient: ["red", "magenta"] });
     intro("Desinstalador do DBA-Master");
   }
 
@@ -717,7 +717,7 @@ export async function runConfigure(args: string[] = []) {
   }
 
   console.clear();
-  await showBanner({ colors: ["#f80", "#f40"], gradient: ["red", "blue"] });
+  await showBanner({ gradient: ["red", "blue"] });
   intro("Conexões de banco do DBA-Master");
 
   await manageConnections(await askScope("Qual escopo de configuração?"));
