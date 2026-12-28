@@ -44,10 +44,10 @@ src/
     register.ts                     # registra todas as tools, injetando o provider
     tools/*.tool.ts                 # uma tool por arquivo, cada uma register(server, provider)
   index.ts                          # composition root: config → provider → tools
-setup/                              # subcomando `npx -y dba-master@latest install` e `uninstall` (UI @clack + cfonts)
+setup/                              # subcomando `npx -y dba-master@latest install` e `uninstall` (UI @clack + banner próprio)
 generator/                          # subcomando `npx -y dba-master@latest generate`
   schema-compiler.ts                # generateInterfaces: lote sobre describe* + writeTableCache
-  index.ts                          # CLI: UI @clack + cfonts, spinner com progresso
+  index.ts                          # CLI: UI @clack + banner, spinner com progresso
 ```
 
 Fluxo de dependência unidirecional: `mcp` → port ← `infrastructure`, com `domain`
@@ -84,7 +84,7 @@ O header do arquivo grava o `hash` criptográfico (SHA-256) do conteúdo; na pr�
 Para compilar o schema inteiro de uma vez, `schema-compiler.ts` (`generateInterfaces`) compõe
 `describe*` + `writeTableCache` num laço sobre `listTables`/`listViews`. Exposto de dois modos,
 ambos incrementais: a tool MCP `generate_interfaces` e o subcomando CLI `npx -y dba-master@latest generate`
-(pasta `generator/`, com UI animada @clack/cfonts; standalone: `loadConfig` → `ProviderManager`
+(pasta `generator/`, com UI @clack e o banner de `setup/banner.ts`; standalone: `loadConfig` → `ProviderManager`
 → `generateInterfaces`, que emite progresso via `onProgress` para o spinner).
 
 ## Semântica do `readOnly`
