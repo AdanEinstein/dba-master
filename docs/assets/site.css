@@ -17,17 +17,22 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0d1117;
-  --panel: #12171e;
-  --panel-2: #171d25;
-  --seam: #232a33;
-  --seam-strong: #343d49;
-  --fg: #e6edf3;
-  --muted: #9da7b3;
-  --dim: #7f8a96;
+  /* neutros tingidos de violeta, o meio do gradiente do banner do instalador */
+  --bg: #0b0b11;
+  --panel: #12121a;
+  --panel-2: #181822;
+  --seam: #242432;
+  --seam-strong: #363649;
+  --fg: #ececf4;
+  --muted: #a6a6b8;
+  --dim: #86869c;
+  /* banner do instalador (setup/banner.ts): vermelho -> azul, RGB linear */
+  --banner: linear-gradient(90deg, #f00, #00f);
+  --rule: linear-gradient(90deg, #ff2020, #3d47ff);
+  --cta: linear-gradient(90deg, #e00012, #2a2ff5);
+  --hot: #ff5c5c;
+  --link: #93a0ff;
   --green: #3fb950;
-  --green-hi: #56d364;
-  --blue: #58a6ff;
   --red: #ff7b72;
   --amber: #e3b341;
   --violet: #d2a8ff;
@@ -52,13 +57,13 @@ body {
   color: var(--fg);
   font: 400 1rem/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--green);
+  caret-color: var(--link);
 }
 
-::selection { background: #2c6b3a; color: #fff; }
+::selection { background: #3b2a7a; color: #fff; }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -67,7 +72,7 @@ h1, h2, h3, p, ul, dl, dd, figure, pre, blockquote { margin: 0; }
 ul { padding: 0; list-style: none; }
 
 a {
-  color: var(--blue);
+  color: var(--link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
@@ -114,8 +119,15 @@ p code.long {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid var(--seam);
   background: var(--bg);
+}
+/* a régua do banner, no lugar da costura do topo */
+.top::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--rule);
 }
 .top .wrap {
   display: flex;
@@ -131,7 +143,6 @@ p code.long {
   font: 400 1.0625rem var(--mono);
   text-decoration: none;
 }
-.brand svg { color: var(--green); }
 .top nav {
   display: flex;
   gap: 1.5rem;
@@ -160,14 +171,14 @@ p code.long {
   min-height: 2.25rem;
   padding: 0.4rem 0.9rem;
   border-radius: 7px;
-  background: var(--green);
-  color: #04160a;
+  background: var(--cta);
+  color: #fff;
   font-weight: 600;
   font-size: 0.9375rem;
   text-decoration: none;
-  transition: background 0.15s;
+  transition: filter 0.15s;
 }
-.btn:hover { background: var(--green-hi); }
+.btn:hover { filter: brightness(1.06); }
 
 /* ---------- seções ---------- */
 
@@ -221,7 +232,7 @@ h3 {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 1px 1px, #8b98a83d 1px, transparent 0) center top / 28px 28px;
+  background: radial-gradient(circle at 1px 1px, #9a9ac03d 1px, transparent 0) center top / 28px 28px;
   mask-image: radial-gradient(ellipse 62% 78% at 50% 38%, #000 10%, transparent 72%);
   pointer-events: none;
 }
@@ -357,7 +368,7 @@ h1 {
   white-space: nowrap;
   scrollbar-width: none;
 }
-.cmd code.sh::before { content: "$ "; color: var(--green); }
+.cmd code.sh::before { content: "$ "; color: var(--hot); }
 
 .copy {
   flex: none;
@@ -367,26 +378,37 @@ h1 {
   border: 1px solid var(--seam-strong);
   border-radius: 6px;
   background: none;
-  color: var(--blue);
+  color: var(--link);
   font: 500 0.8125rem var(--sans);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, filter 0.15s;
 }
-.copy:hover { border-color: var(--blue); background: #58a6ff14; }
-.copy:active { background: #58a6ff26; }
+.copy:hover { border-color: var(--link); background: #93a0ff14; }
+.copy:active { background: #93a0ff26; }
 .copy.done { border-color: var(--green); color: var(--green); }
 
 .hero .copy {
   min-width: 6rem;
   min-height: 2.75rem;
   padding: 0.5rem 1.1rem;
-  border-color: var(--green);
-  background: var(--green);
-  color: #04160a;
+  border-color: transparent;
+  background: var(--cta) border-box;
+  color: #fff;
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.hero .copy:hover, .hero .copy.done { border-color: var(--green-hi); background: var(--green-hi); color: #04160a; }
+.hero .copy:hover, .hero .copy.done { border-color: transparent; background: var(--cta) border-box; color: #fff; filter: brightness(1.06); }
+
+/* saída do instalador: o logotipo em blocos e a régua, nas cores exatas do banner */
+.out { padding: 0.125rem 1.625rem 1.5rem; }
+.out img { display: block; width: 100%; height: auto; }
+.out i {
+  display: block;
+  height: 1px;
+  margin-top: 0.875rem;
+  background: var(--banner);
+  transform-origin: left;
+}
 
 /* ---------- demonstração ---------- */
 
@@ -568,6 +590,9 @@ footer a:hover { color: var(--fg); text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
   .typed { animation: type 0.8s steps(32, end) 0.15s backwards; }
   .hero .cmd code::after { animation: blink 1.1s steps(1, end) 1.2s 4; }
+  /* como no terminal: 6 linhas do logo, depois a régua varre da esquerda */
+  .out img { animation: reveal 0.3s steps(6, end) 1s backwards; }
+  .out i { animation: sweep 0.5s linear 1.3s backwards; }
 }
 /* 32 passos = 32 caracteres do comando; 1ch é a largura de um glifo mono */
 @keyframes type {
@@ -575,6 +600,8 @@ footer a:hover { color: var(--fg); text-decoration: underline; }
   to { max-width: 32ch; }
 }
 @keyframes blink { 50% { opacity: 0; } }
+@keyframes reveal { from { clip-path: inset(0 0 100% 0); } }
+@keyframes sweep { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -602,6 +629,7 @@ footer a:hover { color: var(--fg); text-decoration: underline; }
 @media (max-width: 30rem) {
   .cells { grid-template-columns: minmax(0, 1fr); }
   .cmd, .hero .cmd { flex-direction: column; align-items: stretch; gap: 0.875rem; padding: 1.125rem; }
+  .out { padding: 0 1.125rem 1.25rem; }
   .steps .cmd code { white-space: normal; overflow-wrap: anywhere; }
   .top .util { gap: 0.75rem; }
 }

@@ -16,8 +16,8 @@ related_targets: ["docs/en/index.html"]
 
 ## Direction contract
 
-- **THESIS:** A página padrão de ferramenta de banco para dev, tocada a sério: fundo grafite, comando de instalação no centro, schema e código como única ilustração. Recusa o brilho neon e a promessa inflada de IA.
-- **OWN-WORLD:** Grafite azulado `#0d1117`, painéis um degrau acima separados por costuras de 1px, texto `#e6edf3`, secundário `#8b949e`, verde `#3fb950` para ação e sucesso, azul `#58a6ff` só para link, vermelho só para erro. Geist para texto, Geist Mono para comando, SQL e JSON. Janelas de código com barra de título e costuras, nunca sombra colorida.
+- **THESIS:** A página padrão de ferramenta de banco para dev, tocada a sério: fundo quase preto, comando de instalação no centro e o banner do instalador como identidade, schema e código como única ilustração. Recusa o brilho neon e a promessa inflada de IA.
+- **OWN-WORLD:** Cores do banner do instalador (`setup/banner.ts`): gradiente linear do vermelho `#ff0000` ao azul `#0000ff`, usado no logotipo em blocos, na régua, nos dois botões de instalar e na marca. Neutros quase pretos tingidos de violeta (`#0b0b11`, painéis um degrau acima, costuras de 1px), texto `#ececf4`, secundário `#a6a6b8`, link e foco `#93a0ff`, verde só para sucesso, coral só para erro. Geist para texto, Geist Mono para comando, SQL e JSON. Janelas de código com barra de título e costuras, nunca sombra colorida.
 - **STORY:** O visitante lê que o agente passa a enxergar o schema real, vê o agente errar sem a ferramenta e acertar com ela, confere engines, tools e segurança, e copia o comando.
 - **FIRST VIEWPORT:** Navegação fina no topo; título centralizado em até três linhas; uma frase de apoio; bloco de terminal de 760px com `npx -y dba-master@latest install` e botão copiar; fileira com os quatro bancos.
 - **FORM:** canon (categoria padrão), seed: none (pinned) — "O de sempre: página escura de ferramenta de dev, com terminal no centro", ao lado de "Supabase, Neon, PlanetScale".
